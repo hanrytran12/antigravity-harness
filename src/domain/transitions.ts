@@ -143,10 +143,10 @@ export function assertLegalFeatureStatusTransition(
       { from, to, actor }
     );
   }
-  if (to === "pass" && actor !== "evaluator" && actor !== "runtime") {
+  if ((to === "pass" || (from === "pending-review" && to === "failed")) && actor !== "evaluator" && actor !== "runtime") {
     throw new HarnessError(
       "ERR_SELF_APPROVAL_FORBIDDEN",
-      "Only an independent evaluator via quality gate may authorize 'pass'",
+      `Only an independent evaluator via quality gate may transition '${from}' -> '${to}'`,
       { from, to, actor }
     );
   }

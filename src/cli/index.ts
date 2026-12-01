@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { isExecutionPhase } from "../domain/transitions.js";
 import { RuntimeController } from "../runtime/state-machine.js";
 import { HarnessError, toErrorPayload } from "../shared/errors.js";
+import { computeSourceSnapshot } from "../shared/snapshot-hash.js";
 
 export interface CliResult {
   readonly exitCode: number;
@@ -18,7 +19,9 @@ const USAGE = [
   "  status                              Show runtime state, lock status, and feature counts",
   "  start <feature-id>                  Start a single eligible feature run",
   "  transition <phase> [--reason <txt>] Advance active run to a legal execution phase (maker role)",
-  "  submit [--snapshot <hash>]          Submit active feature for independent review",
+  "  submit [--snapshot <hash>]          Bind source snapshot and submit active feature for review",
+  "  snapshot                            Compute deterministic SHA-256 hash of workspace sources",
+  "  gate <evaluation-record.json>       Verify bound evaluation record and apply quality gate verdict",
   "  resume                              Recover stale lock if present and inspect resumable state",
   "  verify                              Validate canonical state integrity and invariants"
 ].join("\n");
@@ -58,6 +61,17 @@ export function runCli(argv: readonly string[], cwd: string = process.cwd()): Cl
       case "submit":
         assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
         return { exitCode: 0, json: wantJson, payload: { ok: true, data: controller.submitForReview({ snapshotHash: parsed.flags.snapshot }) } };
+      case "snapshot":
+        assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
+        return { exitCode: 0, json: wantJson, payload: { ok: true, data: computeSourceSnapshot(root) } };
+      case "gate": {
+        if (!arg1) {
+          throw new HarnessError("ERR_CLI_USAGE", "Missing required argument: <evaluation-record-path>");
+        }
+        assertNoExtraArgs(command, extra);
+        const applied = controller.applyQualityGate(arg1);
+        return { exitCode: applied.outcome.authorized ? 0 : 1, json: wantJson, payload: { ok: applied.outcome.authorized, data: applied } };
+      }
       case "resume":
         assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
         return { exitCode: 0, json: wantJson, payload: { ok: true, data: controller.resume() } };
@@ -92,7 +106,6 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   const flags: Record<string, string> = {};
   let help = false;
   let json = false;
-
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i] ?? "";
     if (token === "-h" || token === "--help") {

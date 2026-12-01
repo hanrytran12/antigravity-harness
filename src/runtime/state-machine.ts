@@ -12,6 +12,7 @@ import {
   type StateVerificationResult
 } from "../domain/types.js";
 import { HarnessError } from "../shared/errors.js";
+import { computeSourceSnapshot } from "../shared/snapshot-hash.js";
 import {
   inspectWorkspaceLock,
   withWorkspaceLock,
@@ -19,6 +20,7 @@ import {
   type LockCheckOptions,
   type LockInspection
 } from "../shared/workspace-lock.js";
+import { applyQualityGateVerdict, type ApplyGateResult } from "./gate-applier.js";
 import {
   assertDependenciesSatisfied,
   assertNoConcurrentRun,
@@ -28,12 +30,7 @@ import {
   findFeatureOrThrow,
   requireActiveRun
 } from "./run-helpers.js";
-import {
-  loadFeatureCatalog,
-  loadRuntimeState,
-  saveFeatureCatalog,
-  saveRuntimeState
-} from "./state-store.js";
+import { loadFeatureCatalog, loadRuntimeState, saveFeatureCatalog, saveRuntimeState } from "./state-store.js";
 import { verifyStateIntegrity } from "./state-verifier.js";
 
 export interface ControllerOptions {
@@ -69,11 +66,7 @@ export class RuntimeController {
   }
 
   private checkOptions(): LockCheckOptions {
-    return {
-      now: this.now,
-      pidChecker: this.lockOptions.pidChecker,
-      corruptGraceMs: this.lockOptions.corruptGraceMs
-    };
+    return { now: this.now, pidChecker: this.lockOptions.pidChecker, corruptGraceMs: this.lockOptions.corruptGraceMs };
   }
 
   public status(): StatusSnapshot {
@@ -152,15 +145,13 @@ export class RuntimeController {
       assertLegalFeatureStatusTransition(feature.status, "pending-review", "maker");
 
       const nowIso = new Date(this.now()).toISOString();
-      const snapshotHash = options.snapshotHash ?? active.snapshotHash;
+      const snapshotHash = options.snapshotHash ?? computeSourceSnapshot(this.repoRoot).snapshotHash;
       const updatedRun = buildSubmittedRun(active, nowIso, snapshotHash);
       feature.status = "pending-review";
       feature.testedAt = nowIso;
       feature.loopIterations = active.iteration;
       feature.lastRunId = active.runId;
-      if (snapshotHash !== null) {
-        feature.snapshotHash = snapshotHash;
-      }
+      feature.snapshotHash = snapshotHash;
       if (options.evidence !== undefined) {
         feature.evidence = options.evidence;
       }
@@ -170,17 +161,28 @@ export class RuntimeController {
     });
   }
 
-  public resume(): ResumeResult {
-    return withWorkspaceLock(this.repoRoot, { ...this.lockOptions, now: this.now }, (_lock, recoveredStale) => {
-      const state = loadRuntimeState(this.repoRoot);
-      const phase = state.activeRun?.phase ?? "idle";
-      return {
-        resumed: state.activeRun !== null,
-        recoveredStaleLock: recoveredStale,
-        activeRun: state.activeRun,
-        allowedNextPhases: [...ALLOWED_PHASE_TRANSITIONS[phase]],
-        verification: verifyStateIntegrity(this.repoRoot, this.checkOptions())
-      };
+  public applyQualityGate(
+    recordRelativePath: string,
+    options: { readonly checkLiveSnapshot?: boolean } = {}
+  ): ApplyGateResult {
+    return withWorkspaceLock(this.repoRoot, { ...this.lockOptions, now: this.now }, () => {
+      const nowIso = new Date(this.now()).toISOString();
+      return applyQualityGateVerdict(this.repoRoot, recordRelativePath, nowIso, options);
     });
+  }
+
+  public resume(): ResumeResult {
+    const recovered = withWorkspaceLock(this.repoRoot, { ...this.lockOptions, now: this.now }, (_lock, stale) => {
+      const state = loadRuntimeState(this.repoRoot);
+      return { state, recoveredStaleLock: stale };
+    });
+    const phase = recovered.state.activeRun?.phase ?? "idle";
+    return {
+      resumed: recovered.state.activeRun !== null,
+      recoveredStaleLock: recovered.recoveredStaleLock,
+      activeRun: recovered.state.activeRun,
+      allowedNextPhases: [...ALLOWED_PHASE_TRANSITIONS[phase]],
+      verification: verifyStateIntegrity(this.repoRoot, this.checkOptions())
+    };
   }
 }

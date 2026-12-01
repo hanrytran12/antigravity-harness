@@ -1,6 +1,48 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import type { EvaluationRecord } from "../src/domain/evaluation-schema.js";
+
+export function makeValidEvaluationRecord(
+  overrides: Partial<EvaluationRecord> & {
+    readonly featureId: string;
+    readonly runId: string;
+    readonly iteration: number;
+    readonly snapshotHash: string;
+    readonly reportPath: string;
+  }
+): EvaluationRecord {
+  return {
+    schemaVersion: "2.0.0",
+    featureId: overrides.featureId,
+    runId: overrides.runId,
+    iteration: overrides.iteration,
+    iterationId: overrides.iterationId ?? `${overrides.featureId}-iter-${overrides.iteration}`,
+    evaluatedAt: overrides.evaluatedAt ?? "2026-12-01T20:00:00Z",
+    evaluatedBy: overrides.evaluatedBy ?? "evaluator",
+    verdict: overrides.verdict ?? "PASS",
+    snapshotHash: overrides.snapshotHash,
+    gitHead: overrides.gitHead,
+    reportPath: overrides.reportPath,
+    evidenceQuality: overrides.evidenceQuality ?? "SPECIFIC",
+    rubricScores: overrides.rubricScores ?? {
+      buildCompile: 5,
+      harnessCompleteness: 5,
+      documentationQuality: 4,
+      stateManagement: 5,
+      verificationMechanisms: 5,
+      scopeControl: 5,
+      sessionLifecycle: 4,
+      makerCheckerLoop: 5,
+      evidenceQuality: 5
+    },
+    commands: overrides.commands ?? [
+      { command: "npm test", exitCode: 0, status: "PASS", mandatory: true, summary: "all passed" }
+    ],
+    automaticFailReasons: overrides.automaticFailReasons ?? [],
+    issues: overrides.issues ?? { blocking: [], nonBlocking: [] }
+  };
+}
 
 export function createFixtureRepo(prefix = "harness-fsm-"): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));

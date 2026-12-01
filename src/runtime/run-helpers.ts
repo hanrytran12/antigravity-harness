@@ -147,14 +147,21 @@ export function buildTransitionedRun(
   reason: string,
   nowIso: string
 ): ActiveRunState {
+  const startingNextRetry =
+    active.phase === "retrying" && (targetPhase === "planning" || targetPhase === "implementing");
+  const nextIteration = startingNextRetry ? active.iteration + 1 : active.iteration;
+  const nextIterationId = startingNextRetry ? `${active.featureId}-iter-${nextIteration}` : active.iterationId;
   return {
     ...active,
+    iteration: nextIteration,
+    iterationId: nextIterationId,
+    snapshotHash: startingNextRetry ? null : active.snapshotHash,
     phase: targetPhase,
     ownerRole: deriveOwnerRole(targetPhase, active.ownerRole),
     updatedAt: nowIso,
     history: [
       ...active.history,
-      { timestamp: nowIso, from: active.phase, to: targetPhase, actor, reason, iteration: active.iteration }
+      { timestamp: nowIso, from: active.phase, to: targetPhase, actor, reason, iteration: nextIteration }
     ]
   };
 }

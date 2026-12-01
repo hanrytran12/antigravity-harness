@@ -86,3 +86,9 @@
 - **Delivered**: TypeScript strict ESM runtime controller (`src/shared/`, `src/domain/`, `src/runtime/`, `src/cli/index.ts`), 14-phase FSM + 4-status transition guards, exclusive `wx` workspace locking with `corruptGraceMs` TOCTOU protection & stale recovery, atomic JSON persistence, schema `2.0.0` upgrade, CLI (`status|start|transition|submit|resume|verify`), and 11 unit tests across 3 suites.
 - **Loop**: Iter 1 FAIL (`3.44/5`) caught Maker role-boundary holes, 0-byte lock TOCTOU race, `schemaVersion` spread overwrite, clock/pidChecker mismatch, and test gaps; all fixed and verified in Iter 2 (`4.67/5` PASS).
 - **Next**: Feature 2 (`quality-gate-enforcement`).
+
+## Feature 2 (`quality-gate-enforcement`) - 2026-12-01
+- **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 3 Avg `4.67 / 5.00`, report `evaluations/evaluation-report-quality-gate-enforcement-iter-3.md`).
+- **Delivered**: Machine-readable `EvaluationRecord` schema (`2.0.0`), byte-length-framed `computeSourceSnapshot()` SHA-256 hashing, strict `evaluations/` path & symlink/dangling-symlink containment (`path-guard.ts`), `evaluateQualityGate()` / `applyQualityGateVerdict()` / `writeEvaluationRecordExclusive()` / `writeEvaluationReportExclusive()`, multi-iteration retry advancement & escalation, strengthened `state-verifier.ts`, CLI `snapshot` & `gate`, and 19 tests across 6 suites.
+- **Loop**: Iter 1 FAIL (`3.56/5`, 5 adversarial defects) -> Iter 2 FAIL (`4.00/5`, top-level `snapshotHash` post-PASS compatibility + 2 missing test assertions) -> Iter 3 **PASS** (`4.67/5`, all blocking + non-blocking resolved).
+- **Next**: Feature 3 (`antigravity-runtime-adapter`).

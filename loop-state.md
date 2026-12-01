@@ -4,8 +4,8 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: runtime-state-machine
-- Name: Runtime State Machine
+- ID: quality-gate-enforcement
+- Name: Trustworthy Quality Gate
 - Status (pending/pending-review/pass/failed): pass
 - Active Role: generator (handoff complete)
 
@@ -65,5 +65,32 @@
 - Issues: None (Blocking: 0; Avg 4.67/5, min score 4, Evidence 5; 3 minor non-blocking observations noted in report)
 - Fixes applied: Fixed all 4 Iteration 1 blocking issues + 4 non-blocking observations (tightened Maker role/phase transition guards, added `corruptGraceMs` + `ENOENT` handling in `src/shared/lock-inspector.ts` & `workspace-lock.ts`, fixed `saveFeatureCatalog` `schemaVersion` overwrite, forwarded clock/`pidChecker` into `verifyStateIntegrity`, hardened `isSafeRelativeFilePath` + `isFile()`, `dependencies`/`iteration`/`ownerRole` validation, `realpath` CLI entry + extra-arg rejection, expanded tests to 11 tests / 3 suites).
 
+### quality-gate-enforcement — Iteration 1
+- Started at: 2026-12-01T19:42:32+07:00
+- Generator finished at: 2026-12-01T19:47:59+07:00
+- Evaluator finished at: 2026-12-01T19:55:07+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-quality-gate-enforcement-iter-1.md](evaluations/evaluation-report-quality-gate-enforcement-iter-1.md)
+- Issues: Avg 3.56/5 (Criteria 2 & 5 = 2/5, Evidence = 4/5). 5 blocking issues: (1) retry after FAIL never increments `iteration`/`iterationId` (Iter 2 PASS rejected, `maxIterations` escalation unreachable); (2) symlink escape bypasses on `evaluations/` root & `writeEvaluationRecordExclusive` plus untrimmed whitespace paths persisted; (3) `state-verifier` misses `evidencePath !== record.reportPath` and blank/missing `evaluationRecordPath` on v2 passed features, and `quality-gate` allows PASS with zero mandatory commands; (4) `snapshot-hash` has length-free framing collision, ignores nested `src/build` dirs, and allows `explicitFiles` traversal; (5) misleading test titles (`vague evidence`, `featureId` mismatch, `malformed records` untested) and missing retry/threshold/containment regression tests.
+- Fixes applied: Implemented `EvaluationRecord` schema (`2.0.0`), deterministic `computeSourceSnapshot()` SHA-256 hashing, strict `evaluations/` path & symlink-escape containment (`path-guard.ts`), `evaluateQualityGate()` & `applyQualityGateVerdict()`, `writeEvaluationRecordExclusive()` (`wx`), CLI `snapshot` & `gate`, strengthened `verifyStateIntegrity`, and 5 new regression tests across 2 suites (total 16/16 PASS).
+
+### quality-gate-enforcement — Iteration 2
+- Started at: 2026-12-01T19:57:27+07:00
+- Generator finished at: 2026-12-01T20:01:55+07:00
+- Evaluator finished at: 2026-12-01T20:10:14+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-quality-gate-enforcement-iter-2.md](evaluations/evaluation-report-quality-gate-enforcement-iter-2.md)
+- Issues: Avg 4.00/5 (Criterion 4 = 2/5 < 3, Evidence = 4/5). All 5 Iter 1 core runtime/security flaws resolved, but 2 blocking issues remain: (1) `feature_list.json` L174 sets top-level `snapshotHash` on `quality-gate-enforcement` without `lastRunId`/`evaluationRecordPath`, causing `verify --json` to fail (`valid: false`, `ERR_QUALITY_GATE_FAILED`) immediately upon Evaluator `PASS`; (2) `tests/quality-gate-security.test.ts` L103 title still omits `iteration` mismatch and missing-report (valid record -> missing `reportPath`) assertions. 3 minor non-blocking hardening observations noted in report.
+- Fixes applied: Resolved all 5 Iteration 1 blocking issues + 4 observations (multi-iteration retry counter advancement, `evaluations/` root & write-side symlink containment + untrimmed/NUL path rejection + `writeEvaluationReportExclusive`, `reportPath === evidencePath` & v2 `evaluationRecordPath` requirement & >=1 mandatory command gate, byte-length snapshot framing + root-only exclusions + `explicitFiles` containment, and 19/19 tests across 6 suites).
+
+### quality-gate-enforcement — Iteration 3
+- Started at: 2026-12-01T20:12:00+07:00
+- Generator finished at: 2026-12-01T20:13:59+07:00
+- Evaluator finished at: 2026-12-01T20:20:54+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-quality-gate-enforcement-iter-3.md](evaluations/evaluation-report-quality-gate-enforcement-iter-3.md)
+- Issues: None (Blocking: 0; Avg 4.67/5, min score 4, Evidence 4; 3 minor non-blocking observations noted in report)
+- Fixes applied: Removed top-level `snapshotHash` from `quality-gate-enforcement` in `feature_list.json` (moved inside `evidence` so post-PASS `verify()` passes cleanly before migrating Features 3-10 to the full runtime-controlled lifecycle); added explicit `iteration` mismatch and missing `reportPath` assertions in `tests/quality-gate-security.test.ts`; hardened `resolveEvaluationRoot()` & `lstatOrNull()` in `src/shared/path-guard.ts` against in-repo `evaluations/` symlinks and dangling symlinks; forwarded `overrides.gitHead` in `tests/fixture-helper.ts`.
+
 ## Next Action
-- Awaiting: Generator — `runtime-state-machine` passed Iteration 2 (`PASS`, 4.67/5). Complete `AGENTS.md` Step 9 handoff (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, remove transient `evaluation-request.md`), re-verify, and commit cleanly before moving to `quality-gate-enforcement`.
+- Awaiting: Generator — complete Step 9 handoff for `quality-gate-enforcement` (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, transient `evaluation-request.md` cleanup, final verification, clean commit), then start `antigravity-runtime-adapter`.

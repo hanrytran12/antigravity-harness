@@ -46,7 +46,7 @@ describe("TransitionMatrix", () => {
         }
         const expected = ALLOWED_FEATURE_STATUS_TRANSITIONS[from].has(to);
         if (expected) {
-          const actor = to === "pass" ? "evaluator" : "maker";
+          const actor = from === "pending-review" ? "evaluator" : "maker";
           assert.doesNotThrow(() => assertLegalFeatureStatusTransition(from, to, actor));
         } else {
           assert.throws(
@@ -58,6 +58,10 @@ describe("TransitionMatrix", () => {
     }
     assert.throws(
       () => assertLegalFeatureStatusTransition("pending-review", "pass", "maker"),
+      (err) => isHarnessError(err) && err.code === "ERR_SELF_APPROVAL_FORBIDDEN"
+    );
+    assert.throws(
+      () => assertLegalFeatureStatusTransition("pending-review", "failed", "maker"),
       (err) => isHarnessError(err) && err.code === "ERR_SELF_APPROVAL_FORBIDDEN"
     );
   });

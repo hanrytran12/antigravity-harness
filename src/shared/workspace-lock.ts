@@ -92,10 +92,10 @@ export function releaseWorkspaceLock(repoRoot: string, lockId: string): void {
   if (!inspection.present) {
     return;
   }
-  if (inspection.record && inspection.record.lockId !== lockId) {
-    throw new HarnessError("ERR_LOCK_NOT_OWNED", "Cannot release lock owned by another run", {
+  if (!inspection.record || inspection.record.lockId !== lockId) {
+    throw new HarnessError("ERR_LOCK_NOT_OWNED", "Cannot release lock not owned by this run", {
       expectedLockId: lockId,
-      actualLockId: inspection.record.lockId
+      actualLockId: inspection.record?.lockId ?? null
     });
   }
   try {
