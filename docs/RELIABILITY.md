@@ -69,6 +69,6 @@ Periodically audit the repository for drift and hygiene regressions:
 
 The Maker-Checker loop produces a permanent, auditable trail across three files:
 
-1. **`loop-state.md`**: Live ledger of iteration counts, timestamps, verdicts, failure reasons, and fixes applied.
-2. **`evaluation-report.md`**: Independent verification outputs, evidence quality rating (`SPECIFIC` vs `VAGUE`), and rubric scores.
-3. **`feature_list.json`**: Machine-readable history of `status`, `evidence`, `testedAt`, `verifiedBy`, `verifiedAt`, and `loopIterations` for every feature.
+1. **`loop-state.md`**: Live ledger of iteration counts, timestamps, verdicts, report links (`Details`), failure reasons, and fixes applied.
+2. **`evaluations/evaluation-report-<feature-id>-iter-<N>.md`**: Immutable per-iteration independent verification outputs, evidence quality rating (`SPECIFIC` vs `VAGUE`), and rubric scores.
+3. **`feature_list.json`**: Machine-readable history of `status`, `evidencePath`, `evidence`, `testedAt`, `verifiedBy`, `verifiedAt`, and `loopIterations` for every feature.

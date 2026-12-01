@@ -49,7 +49,7 @@
 
 - **Primary Data Store**: `[Database / file store / external API placeholder]`
 - **Configuration**: Environment variables validated at startup (never committed; see `.gitignore`)
-- **Harness State Files**: Root JSON/Markdown artifacts (`feature_list.json`, `progress.md`, `session-handoff.md`, `loop-state.md`, `evaluation-report.md`)
+- **Harness State Files**: Root JSON/Markdown artifacts (`feature_list.json`, `progress.md`, `session-handoff.md`, `loop-state.md`) and immutable per-iteration reports in `evaluations/evaluation-report-<feature-id>-iter-<N>.md`
 
 ## Logging Strategy
 
@@ -62,5 +62,5 @@
 The harness integrates independent verification directly into the development lifecycle:
 
 1. **Generator (Maker)** operates on application source files and submits `evaluation-request.md` + `"pending-review"` status in `feature_list.json`.
-2. **Evaluator (Checker)** reads architectural boundaries from this document, inspects diffs for layer violations, runs independent verification scripts, and records `PASS`/`FAIL` in `evaluation-report.md`.
+2. **Evaluator (Checker)** reads architectural boundaries from this document, inspects diffs for layer violations, runs independent verification scripts, and records `PASS`/`FAIL` in `evaluations/evaluation-report-<feature-id>-iter-<N>.md`.
 3. **Architecture Enforcement**: Any layer boundary violation, forbidden import, or file exceeding 200 lines triggers an Evaluator `FAIL` that loops back to the Maker until resolved.
