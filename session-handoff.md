@@ -3,33 +3,25 @@
 ## Last Session: 2026-12-01
 
 ### What Was Accomplished
-- Completed feature `audit-script` (`Audit Script`) in 1 Maker-Checker iteration with independent Evaluator verdict **PASS** (`4.44 / 5.00`, min `4/5`, Evidence `5/5`, `verifiedBy = "evaluator"`, report at `evaluations/evaluation-report-audit-script-iter-1.md`).
-- Upgraded `tools/audit-harness.sh` (176 lines, LF, `100755`, 35 checks across all 6 subsystems) to fix the 0-pending Scope bug, enforce valid non-empty `features` schema and `<= 1` `pending-review`, verify Maker-Checker `pass_integrity` (`verifiedBy="evaluator"` + existing report file), enforce `< 200` line limits and LF/executable script hygiene, guard against the Windows Store `python3` stub, and harden CLI arguments (`-h`/`--help`, empty/extra args, `cd --`).
-- Added 17-test isolated automated suite `tools/test-audit-harness.sh` (178 lines, LF, `100755`) with automatic temp-dir cleanup (`trap`).
-- Resolved both user-requested non-blocking items: filled Session 0 date (`2026-12-01`) in `progress.md` and verified pure UTF-8 ASCII encoding (zero BOM, zero non-ASCII, zero CR) in `quality-document.md`.
-- Verified `bash init.sh` (23/0/1), `bash tools/audit-harness.sh .` (35/0), `bash tools/test-audit-harness.sh` (17/0), and `bash tools/test-init.sh` (16/0), removed transient `evaluation-request.md`, and committed cleanly.
+- Completed V2 Feature 1 (`runtime-state-machine`) through 2 independent Maker-Checker iterations (Iter 1 FAIL `3.44/5.00` -> Iter 2 **PASS** `4.67/5.00`, `verifiedBy = "evaluator"`, reports `evaluations/evaluation-report-runtime-state-machine-iter-1.md` and `iter-2.md`).
+- Established strict ESM TypeScript runtime (`typescript@5.9.3`, `@types/node@22.16.5`, zero runtime deps) with 14-phase FSM, role-boundary guards, exclusive workspace lock + `corruptGraceMs` TOCTOU protection, atomic state persistence, schema `2.0.0` migration, minimal CLI, and 11 unit tests.
+- Verified `npm run check`, `npm test` (11/11), `bash init.sh` (27/0/0), `bash tools/audit-harness.sh .` (35/0), `bash tools/test-init.sh` (16/0), and `bash tools/test-audit-harness.sh` (17/0).
 
 ### What Remains
-- All 3 baseline harness template features (`harness-setup`, `init-script`, `audit-script`) in `feature_list.json` are now verified `pass`.
-- Next work: customize `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, and `feature_list.json` for a concrete application project, or optionally address minor non-blocking polish items noted in `evaluations/evaluation-report-audit-script-iter-1.md` (e.g., `os.path.isabs(ep)` / `path.isAbsolute(ep)` parity in `pass_integrity`).
+- Remaining V2 features in `feature_list.json` (in dependency order): `quality-gate-enforcement`, `antigravity-runtime-adapter`, `runtime-recovery`, `safe-bootstrap`, `context-planning-management`, `runtime-observability`, `lifecycle-e2e-testing`, `ci-quality-enforcement`, `harness-v2-final-audit`.
 
 ### Decisions Made
-- Replaced `has_pending_features` in `tools/audit-harness.sh` with non-empty `features` schema + `<= 1` `pending-review` so audits pass cleanly both during review of the final feature and after all features pass.
-- Kept `quality-document.md` and `progress.md` strictly pure UTF-8 ASCII (LF, no BOM) to prevent Windows encoding/font mojibake.
-
-### Files Modified
-- `tools/audit-harness.sh`, `tools/test-audit-harness.sh`
-- `evaluations/evaluation-report-audit-script-iter-1.md`
-- `feature_list.json`, `loop-state.md`, `progress.md`, `session-handoff.md`, `quality-document.md`, `clean-state-checklist.md`
+- Exempted machine-readable `feature_list.json` from the 200-line prose/source cap in `tools/audit-harness.sh` while keeping all source modules, scripts, and instruction docs strictly `< 200` lines.
+- Enforced `corruptGraceMs` (`2000`ms) on workspace lock inspection to avoid stealing freshly created 0-byte locks.
 
 ### Blockers
 - None.
 
 ### Next Steps
-- Start the next session by following Startup Rules in `AGENTS.md`, then add new project features to `feature_list.json` (status `pending`) or push local commits if requested by the human.
+- Implement Feature 2 (`quality-gate-enforcement`) with plan `plans/quality-gate-enforcement.md` and independent Evaluator verification.
 
 ### Loop State
-- Current feature: `audit-script` (Audit Script) - all 3 template features verified `pass`
+- Current feature: `runtime-state-machine` (Runtime State Machine) - next pending: `quality-gate-enforcement`
 - Current status (pending/pending-review/pass/failed): `pass`
-- Last evaluator verdict: `PASS` (4.44 / 5.00 at `2026-12-01T18:34:54+07:00`)
-- Loop iterations so far: 1
+- Last evaluator verdict: `PASS` (4.67 / 5.00 at `2026-12-01T19:39:16+07:00`)
+- Loop iterations so far: 2

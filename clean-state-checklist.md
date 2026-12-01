@@ -4,15 +4,15 @@
 > Every applicable item must be verified and checked before handing off to the next session.
 
 ## Build
-- [x] Type-check passes (`npm run check` or equivalent) with zero errors *(N/A — generic harness template, no `package.json` yet)*
-- [x] Project build succeeds (`npm run build` or equivalent) cleanly *(N/A — generic harness template, no `package.json` yet)*
+- [x] Type-check passes (`npm run check` or equivalent) with zero errors (`tsc --noEmit`)
+- [x] Project build succeeds (`npm run build` or equivalent) cleanly (`tsc`)
 - [x] No unused variables, dead imports, or stray debug statements remain
 - [x] All modified files follow conventions (TypeScript strict, named exports, kebab-case, < 200 lines)
 
 ## Architecture
 - [x] Layer boundaries defined in `docs/ARCHITECTURE.md` are respected
 - [x] No forbidden cross-layer or circular imports were introduced
-- [x] Changes stay strictly scoped to the single active feature (`audit-script`)
+- [x] Changes stay strictly scoped to the single active feature (`runtime-state-machine`)
 
 ## Runtime
 - [x] Application starts cleanly without uncaught errors or warnings *(N/A — generic harness template)*
@@ -48,7 +48,8 @@
 - [x] `git status` is clean and ready for a safe resume commit
 
 ## Scripts
-- [x] `bash init.sh` runs and exits 0 (`Passed: 23 | Failed: 0 | Skipped: 1`)
+- [x] `bash init.sh` runs and exits 0 (`Passed: 27 | Failed: 0 | Skipped: 0`)
+- [x] `npm test` runs and exits 0 (`Passed: 11 | Failed: 0`)
 - [x] `bash tools/test-init.sh` runs and exits 0 (`Passed: 16 | Failed: 0`)
 - [x] `bash tools/audit-harness.sh .` runs and exits 0 (`Passed: 35 | Failed: 0`)
 - [x] `bash tools/test-audit-harness.sh` runs and exits 0 (`Passed: 17 | Failed: 0`)

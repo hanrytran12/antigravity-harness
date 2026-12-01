@@ -4,8 +4,8 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: audit-script
-- Name: Audit Script
+- ID: runtime-state-machine
+- Name: Runtime State Machine
 - Status (pending/pending-review/pass/failed): pass
 - Active Role: generator (handoff complete)
 
@@ -47,5 +47,23 @@
 - Issues: None (Blocking: 0; Avg 4.44/5, min score 4, Evidence 5; 4 minor non-blocking observations noted in report)
 - Fixes applied: Upgraded `tools/audit-harness.sh` (35 checks across all 6 subsystems, fixed Scope check for 0-pending state, added schema/single-review/pass-integrity/line-limit/LF/CLI hardening + Windows python3 stub guard), added 17-test suite `tools/test-audit-harness.sh`, filled Session 0 date in `progress.md` (`2026-12-01`), and verified pure UTF-8 ASCII encoding in `quality-document.md`.
 
+### runtime-state-machine — Iteration 1
+- Started at: 2026-12-01T19:11:38+07:00
+- Generator finished at: 2026-12-01T19:18:25+07:00
+- Evaluator finished at: 2026-12-01T19:25:00+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-runtime-state-machine-iter-1.md](evaluations/evaluation-report-runtime-state-machine-iter-1.md)
+- Issues: Avg 3.44/5 (Criteria 4 & 5 = 2, Evidence = 3). 4 blocking issues: (1) Maker `transitionPhase("awaiting_review")` corrupts canonical state (`verify()` fails `ERR_STATE_INCONSISTENT`), and Maker can enter `under_review` or exit review phases to wedge `pending-review`; (2) `workspace-lock.ts` TOCTOU race steals freshly created 0-byte locks as corrupt and misclassifies `ENOENT` as corrupt; (3) `saveFeatureCatalog` fails to upgrade existing `schemaVersion` to `2.0.0`, and `RuntimeController` omits injected clock/`pidChecker` in `verifyStateIntegrity`; (4) thin 7-test suite misses AC #4 full transition/locking/corrupt-lock/atomic-failure coverage, and `evaluation-request.md` L33 cited stale `verify --json` counts (`pending: 10` vs `9` + `pending-review: 1`).
+- Fixes applied: Implemented TypeScript strict ESM runtime state machine (`src/shared/`, `src/domain/`, `src/runtime/`, `src/cli/index.ts`), exclusive workspace locking with stale-lock recovery, atomic JSON persistence, schema v2.0.0 non-destructive catalog loader, and 7 automated `node:test` unit tests.
+
+### runtime-state-machine — Iteration 2
+- Started at: 2026-12-01T19:26:45+07:00
+- Generator finished at: 2026-12-01T19:31:44+07:00
+- Evaluator finished at: 2026-12-01T19:39:16+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-runtime-state-machine-iter-2.md](evaluations/evaluation-report-runtime-state-machine-iter-2.md)
+- Issues: None (Blocking: 0; Avg 4.67/5, min score 4, Evidence 5; 3 minor non-blocking observations noted in report)
+- Fixes applied: Fixed all 4 Iteration 1 blocking issues + 4 non-blocking observations (tightened Maker role/phase transition guards, added `corruptGraceMs` + `ENOENT` handling in `src/shared/lock-inspector.ts` & `workspace-lock.ts`, fixed `saveFeatureCatalog` `schemaVersion` overwrite, forwarded clock/`pidChecker` into `verifyStateIntegrity`, hardened `isSafeRelativeFilePath` + `isFile()`, `dependencies`/`iteration`/`ownerRole` validation, `realpath` CLI entry + extra-arg rejection, expanded tests to 11 tests / 3 suites).
+
 ## Next Action
-- Awaiting: Generator / Evaluator / Human — `audit-script` Iteration 1 **PASS** (`verifiedBy = "evaluator"`) and Step 9 handoff committed; all 3 baseline features in `feature_list.json` are verified `"pass"` (If loop > 3 iterations, escalate to Human)
+- Awaiting: Generator — `runtime-state-machine` passed Iteration 2 (`PASS`, 4.67/5). Complete `AGENTS.md` Step 9 handoff (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, remove transient `evaluation-request.md`), re-verify, and commit cleanly before moving to `quality-gate-enforcement`.

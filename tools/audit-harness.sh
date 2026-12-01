@@ -96,7 +96,7 @@ sys.exit(1)' "$mode" "$TARGET_DIR" < "$file" >/dev/null 2>&1
 
 check_line_limits() {
   local core_files=(
-    "AGENTS.md" "ANTIGRAVITY.md" "feature_list.json" "progress.md" "session-handoff.md"
+    "AGENTS.md" "ANTIGRAVITY.md" "progress.md" "session-handoff.md"
     "clean-state-checklist.md" "evaluator-rubric.md" "quality-document.md" "maker-prompt.md"
     "checker-prompt.md" "loop-state.md" "docs/ARCHITECTURE.md" "docs/PRODUCT.md"
     "docs/RELIABILITY.md" "init.sh" "tools/audit-harness.sh"

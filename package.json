@@ -1,0 +1,22 @@
+{
+  "name": "antigravity-harness",
+  "version": "2.0.0",
+  "description": "Deterministic runtime-enforced Agent Harness with Maker-Checker lifecycle management",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "harness": "./dist/src/cli/index.js"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run build && node --test \"dist/tests/**/*.test.js\"",
+    "harness": "node dist/src/cli/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "22.16.5",
+    "typescript": "5.9.3"
+  }
+}

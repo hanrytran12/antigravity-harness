@@ -80,3 +80,9 @@
 - Evaluator noted 4 minor non-blocking observations in `evaluations/evaluation-report-audit-script-iter-1.md` (Windows drive-letter absolute-path parity between Python and Node in `pass_integrity`, noisy secondary labels when JSON is malformed, optional extension of line-limit checks to `skills/` and `tools/test-*.sh`, and Test 1 external-cwd comment).
 
 **Next session**: All 3 harness template features (`harness-setup`, `init-script`, `audit-script`) are now verified `pass`; ready to initialize concrete application features in `feature_list.json` and `docs/`.
+
+## Feature 1 (`runtime-state-machine`) - 2026-12-01
+- **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 2 Avg `4.67 / 5.00`, report `evaluations/evaluation-report-runtime-state-machine-iter-2.md`).
+- **Delivered**: TypeScript strict ESM runtime controller (`src/shared/`, `src/domain/`, `src/runtime/`, `src/cli/index.ts`), 14-phase FSM + 4-status transition guards, exclusive `wx` workspace locking with `corruptGraceMs` TOCTOU protection & stale recovery, atomic JSON persistence, schema `2.0.0` upgrade, CLI (`status|start|transition|submit|resume|verify`), and 11 unit tests across 3 suites.
+- **Loop**: Iter 1 FAIL (`3.44/5`) caught Maker role-boundary holes, 0-byte lock TOCTOU race, `schemaVersion` spread overwrite, clock/pidChecker mismatch, and test gaps; all fixed and verified in Iter 2 (`4.67/5` PASS).
+- **Next**: Feature 2 (`quality-gate-enforcement`).
