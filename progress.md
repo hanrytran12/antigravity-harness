@@ -39,3 +39,24 @@
 - Iteration 1 FAIL caught 3 cross-file wording/reference contradictions; all resolved and verified in Iteration 2.
 
 **Next session**: Pick the next pending feature (`init-script`) in `feature_list.json` and run the automated Maker-Checker Loop.
+
+## Session 2 - 2026-12-01
+
+**Goal**: Complete and verify feature `init-script` (`init.sh runs successfully and verifies all files`) through the automated Maker-Checker Loop
+**What was done**:
+- Hardened `init.sh` (187 lines, LF, `-rwxr-xr-x`): added optional `[target-dir]` and `-h`/`--help` CLI support with argument-count validation, added `.gitignore` verification, added `feature_list.json` and `package.json` JSON validation (`node` -> `jq` -> Windows-stub-guarded `python3` -> `python`), added executable and LF line-ending checks for `init.sh` and `tools/audit-harness.sh`, and eliminated unsafe shell interpolation in `has_npm_script()`.
+- Created isolated automated test suite `tools/test-init.sh` (184 lines, LF, `-rwxr-xr-x`) with 16 named tests covering live-repo external-cwd execution, CLI flags/args, missing files/dirs/docs/skills/scripts, malformed JSON, CRLF detection, non-executable script detection, and Node.js `package.json` pass/fail/malformed fixtures.
+- Executed automated Maker-Checker Loop via `invoke_subagent`:
+  - Iteration 1: Fresh independent Evaluator (`fcad0dc2-fd97-4776-85b5-e3eac545300a`) ran independent verification + edge-case/Python-fallback probes, returned `PASS` (Avg `4.33 / 5.00`, min `4/5`, Evidence `4/5`), created immutable `evaluations/evaluation-report-init-script-iter-1.md`, and set `init-script` to `status = "pass"`, `verifiedBy = "evaluator"`.
+- Completed Step 9 handoff (`progress.md`, `session-handoff.md`, `quality-document.md`, `clean-state-checklist.md`, `loop-state.md`), removed transient `evaluation-request.md`, re-ran verification (`init.sh` 23/0/1, `test-init.sh` 16/0, `audit-harness.sh` 25/0), and committed cleanly.
+
+**Decisions**:
+- Used portable `LC_ALL=C tr -cd '\r' | wc -c` for CR detection because MSYS2 GNU `grep` strips `\r` in text mode on Windows.
+- Guarded `python3` fallback with `python3 --version` to avoid hitting the Windows Store `python3` alias stub when `node` is unavailable.
+- Kept `init.sh` and `tools/test-init.sh` strictly under 200 lines and scoped exclusively to `init-script` without modifying `audit-harness.sh`.
+
+**Issues**:
+- Self-verification caught `init.sh` initially exceeding 200 lines (231 lines) and a `set -e` hazard on empty glob counters; both were fixed before submitting Iteration 1.
+- Evaluator noted 3 minor non-blocking observations in `evaluations/evaluation-report-init-script-iter-1.md` (empty-string `""` arg fallback, missing-parser error wording, and 13/16-line headroom below 200 lines).
+
+**Next session**: Pick the next pending feature (`audit-script`) in `feature_list.json` and run the automated Maker-Checker Loop.

@@ -12,7 +12,7 @@
 ## Architecture
 - [x] Layer boundaries defined in `docs/ARCHITECTURE.md` are respected
 - [x] No forbidden cross-layer or circular imports were introduced
-- [x] Changes stay strictly scoped to the single active feature (`harness-setup`)
+- [x] Changes stay strictly scoped to the single active feature (`init-script`)
 
 ## Runtime
 - [x] Application starts cleanly without uncaught errors or warnings *(N/A — generic harness template)*
@@ -48,5 +48,6 @@
 - [x] `git status` is clean and ready for a safe resume commit
 
 ## Scripts
-- [x] `bash init.sh` runs and exits 0
-- [x] `bash tools/audit-harness.sh .` runs and exits 0
+- [x] `bash init.sh` runs and exits 0 (`Passed: 23 | Failed: 0 | Skipped: 1`)
+- [x] `bash tools/test-init.sh` runs and exits 0 (`Passed: 16 | Failed: 0`)
+- [x] `bash tools/audit-harness.sh .` runs and exits 0 (`Passed: 25 | Failed: 0`)

@@ -60,13 +60,77 @@
       "id": "init-script",
       "name": "Init Script",
       "description": "init.sh runs successfully and verifies all files",
-      "status": "pending",
-      "evidencePath": null,
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-init-script-iter-1.md",
+      "evidence": {
+        "iteration": 1,
+        "filesModified": [
+          "init.sh",
+          "tools/test-init.sh",
+          "feature_list.json",
+          "loop-state.md",
+          "evaluation-request.md"
+        ],
+        "changesSummary": [
+          "init.sh (187 lines, LF, -rwxr-xr-x): Added optional [target-dir] and -h/--help support, argument count validation, .gitignore check, feature_list.json & package.json JSON validation (node/jq/python fallback with Windows Store python3 stub guard), init.sh & tools/audit-harness.sh executable and LF line-ending checks, and eliminated unsafe shell interpolation in has_npm_script()",
+          "tools/test-init.sh (184 lines, LF, -rwxr-xr-x): Added 16 isolated automated tests covering live repo external-cwd invocation, CLI flags/args, valid/invalid fixtures, missing files/dirs/skills/docs, malformed JSON, CRLF detection, non-executable script detection, and Node.js package.json pass/fail/invalid paths"
+        ],
+        "tests": {
+          "suite": "tools/test-init.sh",
+          "passed": 16,
+          "failed": 0,
+          "names": [
+            "test_live_repository_passes_from_external_cwd",
+            "test_help_flag_exits_zero",
+            "test_too_many_args_fails",
+            "test_missing_target_dir_fails",
+            "test_valid_fixture_passes",
+            "test_missing_required_file_fails",
+            "test_invalid_feature_list_json_fails",
+            "test_missing_evaluations_dir_fails",
+            "test_empty_skills_dir_fails",
+            "test_insufficient_docs_fails",
+            "test_missing_audit_script_fails",
+            "test_crlf_script_fails",
+            "test_non_executable_script_fails",
+            "test_node_project_passing_scripts",
+            "test_node_project_failing_check_fails",
+            "test_node_project_invalid_package_json_fails"
+          ]
+        },
+        "commands": [
+          {
+            "command": "bash -n init.sh && bash -n tools/test-init.sh",
+            "exitCode": 0,
+            "summary": "bash -n init.sh: OK; bash -n tools/test-init.sh: OK"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 23 | Failed: 0 | Skipped: 1 — Result: PASSED (all critical checks succeeded)"
+          },
+          {
+            "command": "bash tools/test-init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 16 | Failed: 0 (all 16 isolated fixture and CLI tests passed)"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 25 | Failed: 0 — Audit Result: PASSED (all 6 subsystems verified)"
+          },
+          {
+            "command": "repo-wide line count & CRLF check",
+            "exitCode": 0,
+            "summary": "Files checked: 24 | Max lines: 187 (init.sh=187, tools/test-init.sh=184) | Over 200: 0 | CRLF files: 0"
+          }
+        ]
+      },
+      "testedAt": "2026-12-01T18:08:50+07:00",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-01T18:15:19+07:00",
+      "loopIterations": 1,
+      "evaluatorNotes": "Iteration 1 PASS (Avg 4.33/5, min 4/5, Evidence 4/5): Independent verification passed for init.sh (23/0/1), tools/test-init.sh (16/0 from repo root and /tmp), tools/audit-harness.sh (25/0), bash -n, JSON validity, line counts (<200 across all 25 files, max 187), LF endings (cr=0), permissions (-rwxr-xr-x), edge-case/Python-fallback probes, and full diff review. Zero blocking issues; 3 minor non-blocking observations noted in evaluations/evaluation-report-init-script-iter-1.md."
     },
     {
       "id": "audit-script",
