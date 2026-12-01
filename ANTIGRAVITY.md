@@ -23,6 +23,8 @@ Independent verification requires separating the Maker context from the Checker 
 
 ### Option A: Subagent Delegation (Preferred)
 
+**Automated Execution (Required):** When spawning the Evaluator, the Generator MUST use the native Antigravity `invoke_subagent` tool. The subagent MUST be initiated with `checker-prompt.md` as its instructions and MUST NOT share the Generator's conversation history (to ensure independent evaluation). The Generator must wait for the subagent to write `evaluation-report.md` before proceeding.
+
 When subagent tools are available (`define_subagent` / `invoke_subagent` or Antigravity subagent workflows):
 
 1. Maker completes implementation, sets `status = "pending-review"` in `feature_list.json`, writes `evaluation-request.md`, updates `loop-state.md`, and stops editing code.
@@ -32,9 +34,9 @@ When subagent tools are available (`define_subagent` / `invoke_subagent` or Anti
 
 ### Option B: Sequential Loop (Fallback)
 
-If subagents are disabled or unavailable in the current surface:
+Only if `invoke_subagent` is disabled or unavailable in the current surface:
 
-1. Maker finishes step 6 in `AGENTS.md` and explicitly stops.
+1. Maker finishes step 5 in `AGENTS.md` (before subagent invocation) and explicitly stops editing code.
 2. Start a **new conversation** (fresh context) in Antigravity, attach `checker-prompt.md` and `evaluation-request.md`, and run the Evaluator pass.
 3. Return to the Maker conversation (or open a fresh Maker session) to read `evaluation-report.md` and either fix issues (`FAIL`) or complete handoff (`PASS`).
 

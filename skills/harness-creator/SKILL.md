@@ -24,6 +24,7 @@ When starting a new project or improving an existing repo's harness.
 - `evaluator-rubric.md`, `quality-document.md`
 - `maker-prompt.md`, `checker-prompt.md`, `evaluation-report.md`, `loop-state.md`
 - `docs/ARCHITECTURE.md`, `docs/PRODUCT.md`, `docs/RELIABILITY.md`
+- `tools/audit-harness.sh`, `plans/.gitkeep`, `.gitignore`
 
 ## Example Usage
 "Use harness-creator to scaffold a harness with maker-checker loop for my new React app."

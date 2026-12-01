@@ -37,7 +37,7 @@ Every feature must pass through the Maker-Checker Loop before completion:
     - Implements feature & runs self-verification (type-check, lint, tests)
     - Records specific evidence in feature_list.json
     - Sets status = "pending-review" & writes evaluation-request.md
-    - Updates loop-state.md and STOPS (never marks "pass")
+    - Updates loop-state.md, stops editing code (never marks "pass"), and immediately spawns Evaluator via invoke_subagent
                  |
                  v
 [2] EVALUATOR (Checker) -> see checker-prompt.md
@@ -50,7 +50,7 @@ Every feature must pass through the Maker-Checker Loop before completion:
                  |
                  v
 [3] FEEDBACK LOOP
-    - If FAIL: Generator reads evaluation-report.md, fixes issues, re-submits (back to [1])
+    - If FAIL: Generator reads evaluation-report.md, fixes issues, re-submits (back to [1]; escalate to Human if > 3 iterations)
     - If PASS: Generator updates progress.md & session-handoff.md, completes
                clean-state-checklist.md, commits cleanly, moves to next feature
 ```
@@ -62,6 +62,7 @@ Every feature must pass through the Maker-Checker Loop before completion:
 - Evaluator must reject vague evidence (`"works fine"`, `"looks good"`) and require specific proof (file paths, test names, command output, log excerpts).
 - Generator must **NOT** override the Evaluator's verdict. Escalate disagreements to the human.
 - Every loop iteration must be recorded in `loop-state.md`.
+- The Generator MUST use the native Antigravity `invoke_subagent` tool to spawn the Evaluator. Do NOT wait for human intervention unless the loop exceeds 3 iterations.
 
 ## Workflow (Per Feature)
 
@@ -70,8 +71,8 @@ Every feature must pass through the Maker-Checker Loop before completion:
 3. Run self-verification (type-check, tests, lint, `bash init.sh`).
 4. If self-verification fails, fix issues and re-run until green.
 5. When self-verification passes, set status to `"pending-review"`, write specific evidence to `feature_list.json`, create `evaluation-request.md`, and update `loop-state.md`.
-6. **STOP.** Wait for the Evaluator (or delegate to the Evaluator subagent).
-7. Read `evaluation-report.md` once the Evaluator finishes.
+6. **DO NOT STOP.** Immediately use the `invoke_subagent` tool to spawn an independent Evaluator. Provide the subagent with `checker-prompt.md` as the system prompt, a fresh context, and point it to `evaluation-request.md`, `feature_list.json`, and the modified code files.
+7. **Wait** for the subagent to finish. Read the resulting `evaluation-report.md`.
 8. If verdict is **FAIL**: address all listed issues and return to step 2.
 9. If verdict is **PASS**: update `progress.md` and `session-handoff.md`, complete `clean-state-checklist.md`, and commit only when the repository is safe to resume.
 10. Move to the next feature.

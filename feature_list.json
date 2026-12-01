@@ -6,12 +6,54 @@
       "id": "harness-setup",
       "name": "Harness Setup",
       "description": "All harness files created and verified",
-      "status": "pending",
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidence": {
+        "iteration": 2,
+        "filesModified": [
+          "AGENTS.md",
+          "ANTIGRAVITY.md",
+          "maker-prompt.md",
+          "skills/harness-creator/SKILL.md",
+          "loop-state.md",
+          "feature_list.json",
+          "evaluation-request.md"
+        ],
+        "iteration2Fixes": [
+          "AGENTS.md L40 & L53: Replaced 'STOPS' in loop diagram with 'stops editing code (never marks \"pass\"), and immediately spawns Evaluator via invoke_subagent' and added '> 3 iterations' escalation note",
+          "ANTIGRAVITY.md L37-L39: Updated Option B fallback to clarify 'Only if invoke_subagent is disabled or unavailable' and fixed broken step reference from 'step 6' to 'step 5'",
+          "maker-prompt.md L29-L44: Replaced Task 9 'STOP' with immediate invoke_subagent Evaluator delegation using checker-prompt.md + fresh context and added > 3 iterations escalation rule",
+          "skills/harness-creator/SKILL.md L27: Added tools/audit-harness.sh, plans/.gitkeep, and .gitignore to Files to Create"
+        ],
+        "harnessFilesVerified": 21,
+        "maxLineCount": 149,
+        "commands": [
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 17 | Failed: 0 | Skipped: 1 (no package.json in generic template)"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 25 | Failed: 0 (all 6 subsystems verified)"
+          },
+          {
+            "command": "line count & CRLF check across all 21 files",
+            "exitCode": 0,
+            "summary": "Files checked: 21 | Max lines: 149 | Over 200: 0 | CRLF files: 0 (AGENTS.md=109, ANTIGRAVITY.md=68, maker-prompt.md=44, SKILL.md=30, loop-state.md=30)"
+          },
+          {
+            "command": "grep cross-file consistency check (STOP|invoke_subagent|step 5|step 6|3 iterations)",
+            "exitCode": 0,
+            "summary": "All references across AGENTS.md, ANTIGRAVITY.md, maker-prompt.md, and loop-state.md aligned with zero contradictions"
+          }
+        ]
+      },
+      "testedAt": "2026-12-01T17:03:05+07:00",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-01T17:06:17+07:00",
+      "loopIterations": 2,
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 3.56/5; Criteria 2 & 3 scored 2/5): 3 cross-file contradictions in AGENTS.md L40, ANTIGRAVITY.md L39, and maker-prompt.md L29. Iteration 2 PASS (Avg 4.22/5, min 4/5, Evidence 4/5): All 3 blocking issues and SKILL.md observation resolved; independent init.sh (17/0/1), audit-harness.sh (25/0), JSON, line-count (<200, max 149), LF (cr=0), and cross-file inspection all passed. See evaluation-report.md."
     },
     {
       "id": "init-script",
