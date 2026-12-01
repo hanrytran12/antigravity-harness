@@ -23,14 +23,14 @@ Independent verification requires separating the Maker context from the Checker 
 
 ### Option A: Subagent Delegation (Preferred)
 
-**Automated Execution (Required):** When spawning the Evaluator, the Generator MUST use the native Antigravity `invoke_subagent` tool. The subagent MUST be initiated with `checker-prompt.md` as its instructions and MUST NOT share the Generator's conversation history (to ensure independent evaluation). The Generator must wait for the subagent to write `evaluation-report.md` before proceeding.
+**Automated Execution (Required):** When spawning the Evaluator, the Generator MUST use the native Antigravity `invoke_subagent` tool. The subagent MUST be initiated with `checker-prompt.md` as its instructions and MUST NOT share the Generator's conversation history (to ensure independent evaluation). The Generator must wait for the subagent to write `evaluations/evaluation-report-<feature-id>-iter-<N>.md` before proceeding.
 
 When subagent tools are available (`define_subagent` / `invoke_subagent` or Antigravity subagent workflows):
 
 1. Maker completes implementation, sets `status = "pending-review"` in `feature_list.json`, writes `evaluation-request.md`, updates `loop-state.md`, and stops editing code.
 2. Launch an independent Evaluator subagent with `checker-prompt.md` as its instructions and a fresh conversation context.
 3. Pass only the required inputs (`evaluation-request.md`, `feature_list.json`, `evaluator-rubric.md`, `clean-state-checklist.md`, `docs/`). Do not bias the subagent with Maker rationale.
-4. Wait for the Evaluator subagent to run commands independently, write `evaluation-report.md`, and update `feature_list.json` and `loop-state.md`.
+4. Wait for the Evaluator subagent to run commands independently, write `evaluations/evaluation-report-<feature-id>-iter-<N>.md`, and update `feature_list.json` and `loop-state.md`.
 
 ### Option B: Sequential Loop (Fallback)
 
@@ -38,14 +38,14 @@ Only if `invoke_subagent` is disabled or unavailable in the current surface:
 
 1. Maker finishes step 5 in `AGENTS.md` (before subagent invocation) and explicitly stops editing code.
 2. Start a **new conversation** (fresh context) in Antigravity, attach `checker-prompt.md` and `evaluation-request.md`, and run the Evaluator pass.
-3. Return to the Maker conversation (or open a fresh Maker session) to read `evaluation-report.md` and either fix issues (`FAIL`) or complete handoff (`PASS`).
+3. Return to the Maker conversation (or open a fresh Maker session) to read `evaluations/evaluation-report-<feature-id>-iter-<N>.md` and either fix issues (`FAIL`) or complete handoff (`PASS`).
 
 ## Antigravity-Specific Constraints
 
 - **Permission & Sandbox Policies**: Respect the configured tool execution policy (`request-review`, `proceed-in-sandbox`, `always-proceed`) and workspace file boundaries. Never bypass sandbox checks or permission prompts.
-- **Evaluator Edit Scope**: During Checker runs, never modify application code. Only write `evaluation-report.md`, `feature_list.json` (verdict/status fields), and `loop-state.md`.
+- **Evaluator Edit Scope**: During Checker runs, never modify application code. Only write `evaluations/evaluation-report-<feature-id>-iter-<N>.md`, `feature_list.json` (verdict/status/evidencePath fields), and `loop-state.md`.
 - **Context Discipline**: Follow progressive disclosure—read `AGENTS.md` first, then load linked docs and skills only as needed. Keep every file under 200 lines.
-- **No Unverified Claims**: Always paste real command output excerpts into `feature_list.json` and `evaluation-report.md`.
+- **No Unverified Claims**: Always paste real command output excerpts into `feature_list.json` and `evaluations/evaluation-report-<feature-id>-iter-<N>.md`.
 
 ## Running Commands (`bash`, `npm`)
 

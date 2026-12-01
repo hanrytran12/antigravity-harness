@@ -45,7 +45,7 @@
 | **Overall Average** | **4.22** | **PASS — Pass Gate met (Avg 4.22 >= 4.0, min score 4 >= 3, Evidence 4 >= 4).** |
 
 ## Clean-State Checklist Review
-- **Verified**: Data Integrity (valid JSON, accurate state), Scripts (`init.sh` & `tools/audit-harness.sh` exit `0`), Maker-Checker (`evaluation-report.md` PASS, `feature_list.json` `status="pass"` & `verifiedBy="evaluator"`, specific evidence, `loop-state.md` updated), File Hygiene (< 200 lines, LF endings, no secrets).
+- **Verified**: Data Integrity (valid JSON, accurate state), Scripts (`init.sh` & `tools/audit-harness.sh` exit `0`), Maker-Checker (PASS report, `feature_list.json` `status="pass"` & `verifiedBy="evaluator"`, specific evidence, `loop-state.md` updated), File Hygiene (< 200 lines, LF endings, no secrets).
 - **N/A (Generic Template)**: TypeScript compile/build, runtime app startup, structured app JSON logs, performance benchmarks.
 - **Pending Generator Step 9 (Post-PASS)**: Update `progress.md` and `session-handoff.md` (including Loop State section), remove transient `evaluation-request.md` before committing, complete `clean-state-checklist.md`, and verify clean `git status` for safe resume commit.
 

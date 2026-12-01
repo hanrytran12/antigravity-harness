@@ -25,7 +25,7 @@ This repository implements a 6-subsystem harness framework:
 3. **Verification** — `init.sh`, `clean-state-checklist.md`, `evaluator-rubric.md`, `tools/audit-harness.sh`, and automated tests prove work is complete.
 4. **Scope** — `feature_list.json` enforces working on one feature at a time without scope drift.
 5. **Session Lifecycle** — Initialize cleanly via `init.sh`, verify via `clean-state-checklist.md`, and hand off cleanly via `session-handoff.md`.
-6. **Maker-Checker Loop** — `maker-prompt.md`, `checker-prompt.md`, `evaluation-report.md`, and `loop-state.md` enforce independent verification before any feature passes.
+6. **Maker-Checker Loop** — `maker-prompt.md`, `checker-prompt.md`, `evaluations/`, and `loop-state.md` enforce independent verification and immutable audit trails before any feature passes.
 
 ## Maker-Checker Loop
 
@@ -44,13 +44,13 @@ Every feature must pass through the Maker-Checker Loop before completion:
     - Reads evaluation-request.md, code, feature_list.json, evaluator-rubric.md
     - Runs INDEPENDENT verification (init.sh, checks, tests, audit-harness.sh, code review)
     - Rejects vague evidence; demands file paths, test names, command output, logs
-    - Writes verdict (PASS/FAIL) in evaluation-report.md and updates loop-state.md
-    - PASS -> sets feature_list.json status = "pass", verifiedBy = "evaluator"
+    - Writes verdict (PASS/FAIL) in evaluations/evaluation-report-<feature-id>-iter-<N>.md and updates loop-state.md
+    - PASS -> sets feature_list.json status = "pass", verifiedBy = "evaluator", evidencePath
     - FAIL -> sets status = "failed" with actionable issues & recommendations
                  |
                  v
 [3] FEEDBACK LOOP
-    - If FAIL: Generator reads evaluation-report.md, fixes issues, re-submits (back to [1]; escalate to Human if > 3 iterations)
+    - If FAIL: Generator reads evaluations/evaluation-report-<feature-id>-iter-<N>.md, fixes issues, re-submits (back to [1]; escalate to Human if > 3 iterations)
     - If PASS: Generator updates progress.md & session-handoff.md, completes
                clean-state-checklist.md, commits cleanly, moves to next feature
 ```
@@ -72,7 +72,7 @@ Every feature must pass through the Maker-Checker Loop before completion:
 4. If self-verification fails, fix issues and re-run until green.
 5. When self-verification passes, set status to `"pending-review"`, write specific evidence to `feature_list.json`, create `evaluation-request.md`, and update `loop-state.md`.
 6. **DO NOT STOP.** Immediately use the `invoke_subagent` tool to spawn an independent Evaluator. Provide the subagent with `checker-prompt.md` as the system prompt, a fresh context, and point it to `evaluation-request.md`, `feature_list.json`, and the modified code files.
-7. **Wait** for the subagent to finish. Read the resulting `evaluation-report.md`.
+7. **Wait** for the subagent to finish. Read the resulting `evaluations/evaluation-report-<feature-id>-iter-<N>.md`.
 8. If verdict is **FAIL**: address all listed issues and return to step 2.
 9. If verdict is **PASS**: update `progress.md` and `session-handoff.md`, complete `clean-state-checklist.md`, and commit only when the repository is safe to resume.
 10. Move to the next feature.
@@ -94,15 +94,16 @@ Every feature must pass through the Maker-Checker Loop before completion:
 
 ## Definition of Done
 
-A feature is done **only** when all 7 criteria are satisfied:
+A feature is done **only** when all 8 criteria are satisfied:
 
 1. Type-check passes with zero errors.
 2. All relevant tests pass.
-3. Evaluator verdict is `PASS` in `evaluation-report.md`.
+3. Evaluator verdict is `PASS` in `evaluations/evaluation-report-<feature-id>-iter-<N>.md`.
 4. `feature_list.json` has `status = "pass"` and `verifiedBy = "evaluator"`.
 5. `progress.md` and `session-handoff.md` are updated.
 6. `clean-state-checklist.md` is fully checked.
 7. `loop-state.md` is updated with the final iteration outcome.
+8. The corresponding evaluation report file is committed to the `evaluations/` directory (not overwritten).
 
 ## Antigravity-Specific Notes
 

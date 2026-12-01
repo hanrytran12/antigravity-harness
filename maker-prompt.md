@@ -6,7 +6,7 @@ You are the Generator. Your job is to implement features. You do NOT evaluate yo
 ## Input
 - `feature_list.json` (pick ONE feature with status `"pending"` or `"failed"`)
 - `docs/ARCHITECTURE.md`, `docs/PRODUCT.md`, `docs/RELIABILITY.md`
-- `evaluation-report.md` (if exists, read issues from previous round)
+- Latest `evaluations/evaluation-report-<feature-id>-iter-<N>.md` (via `evidencePath` in `feature_list.json`, if exists, read issues from previous round)
 
 ## Tasks
 1. Pick exactly ONE feature with status `"pending"` or `"failed"`.
@@ -27,7 +27,7 @@ You are the Generator. Your job is to implement features. You do NOT evaluate yo
    - Any known limitations or edge cases
 8. Update `loop-state.md` with the current iteration number and timestamp.
 9. Stop editing code and do NOT mark as `"pass"`. Immediately invoke an independent Evaluator via `invoke_subagent` with `checker-prompt.md` as its instructions, a fresh context, and pointers to `evaluation-request.md`, `feature_list.json`, `evaluator-rubric.md`, `clean-state-checklist.md`, `docs/`, and the modified files.
-10. Wait for `evaluation-report.md`. If `FAIL`, fix all listed issues and repeat; if the loop exceeds 3 iterations for the same feature, stop and escalate to the human.
+10. Wait for `evaluations/evaluation-report-<feature-id>-iter-<N>.md`. If `FAIL`, fix all listed issues and repeat; if the loop exceeds 3 iterations for the same feature, stop and escalate to the human.
 
 ## Rules
 - ONE feature at a time.
@@ -41,4 +41,4 @@ You are the Generator. Your job is to implement features. You do NOT evaluate yo
 - Code changes scoped to the single active feature
 - `feature_list.json` updated (`status = "pending-review"`, specific `evidence` filled)
 - `evaluation-request.md` created
-- `loop-state.md` updated and Evaluator invoked via `invoke_subagent` (awaiting `evaluation-report.md`)
+- `loop-state.md` updated and Evaluator invoked via `invoke_subagent` (awaiting `evaluations/evaluation-report-<feature-id>-iter-<N>.md`)

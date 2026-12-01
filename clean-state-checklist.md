@@ -34,10 +34,10 @@
 - [x] No obvious memory leaks, N+1 loops, or blocking I/O regressions
 
 ## Maker-Checker
-- [x] `evaluation-report.md` exists and records an independent verdict of `PASS`
-- [x] `feature_list.json` has `status = "pass"` and `verifiedBy = "evaluator"`
+- [x] Dedicated evaluation report exists in `evaluations/evaluation-report-<feature-id>-iter-<N>.md` and records an independent verdict of `PASS` (not overwritten)
+- [x] `feature_list.json` has `status = "pass"`, `verifiedBy = "evaluator"`, and `evidencePath` pointing to the report
 - [x] Specific evidence (file paths, tests, command output) is recorded in `feature_list.json`
-- [x] `loop-state.md` is updated with the final iteration and verdict
+- [x] `loop-state.md` is updated with the final iteration, report link (`Details`), and verdict
 
 ## Repository
 - [x] No sensitive data (`.env`, API keys, credentials) is tracked or staged

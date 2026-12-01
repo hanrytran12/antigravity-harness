@@ -46,7 +46,6 @@ REQUIRED_FILES=(
   "quality-document.md"
   "maker-prompt.md"
   "checker-prompt.md"
-  "evaluation-report.md"
   "loop-state.md"
   "docs/ARCHITECTURE.md"
   "docs/PRODUCT.md"
@@ -56,6 +55,14 @@ REQUIRED_FILES=(
 for f in "${REQUIRED_FILES[@]}"; do
   check_file "$f"
 done
+
+if [[ -d "evaluations" ]]; then
+  echo "[OK] Found evaluations/ directory"
+  PASS=$((PASS + 1))
+else
+  echo "[MISSING] Required directory not found: evaluations/"
+  FAIL=$((FAIL + 1))
+fi
 
 DOCS_COUNT=0
 for doc in docs/*.md; do

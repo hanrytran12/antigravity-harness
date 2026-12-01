@@ -126,7 +126,11 @@ echo ""
 echo "[6/6] Maker-Checker Loop"
 check_file "maker-prompt.md" "maker-prompt.md exists"
 check_file "checker-prompt.md" "checker-prompt.md exists"
-check_file "evaluation-report.md" "evaluation-report.md exists"
+if [[ -d "$TARGET_DIR/evaluations" ]]; then
+  ok "evaluations/ directory exists for immutable evaluation reports"
+else
+  missing "evaluations/ directory"
+fi
 check_grep "AGENTS.md" "pending-review" "AGENTS.md mentions 'pending-review'"
 check_grep "AGENTS.md" "evaluator" "AGENTS.md mentions 'evaluator'"
 

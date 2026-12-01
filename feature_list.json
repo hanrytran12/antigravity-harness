@@ -7,6 +7,7 @@
       "name": "Harness Setup",
       "description": "All harness files created and verified",
       "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-harness-setup-iter-2.md",
       "evidence": {
         "iteration": 2,
         "filesModified": [
@@ -53,13 +54,14 @@
       "verifiedBy": "evaluator",
       "verifiedAt": "2026-12-01T17:06:17+07:00",
       "loopIterations": 2,
-      "evaluatorNotes": "Iteration 1 FAIL (Avg 3.56/5; Criteria 2 & 3 scored 2/5): 3 cross-file contradictions in AGENTS.md L40, ANTIGRAVITY.md L39, and maker-prompt.md L29. Iteration 2 PASS (Avg 4.22/5, min 4/5, Evidence 4/5): All 3 blocking issues and SKILL.md observation resolved; independent init.sh (17/0/1), audit-harness.sh (25/0), JSON, line-count (<200, max 149), LF (cr=0), and cross-file inspection all passed. See evaluation-report.md."
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 3.56/5; Criteria 2 & 3 scored 2/5): 3 cross-file contradictions in AGENTS.md L40, ANTIGRAVITY.md L39, and maker-prompt.md L29. Iteration 2 PASS (Avg 4.22/5, min 4/5, Evidence 4/5): All 3 blocking issues and SKILL.md observation resolved; independent init.sh (17/0/1), audit-harness.sh (25/0), JSON, line-count (<200, max 149), LF (cr=0), and cross-file inspection all passed. See evaluations/evaluation-report-harness-setup-iter-2.md."
     },
     {
       "id": "init-script",
       "name": "Init Script",
       "description": "init.sh runs successfully and verifies all files",
       "status": "pending",
+      "evidencePath": null,
       "evidence": null,
       "testedAt": null,
       "verifiedBy": null,
@@ -71,6 +73,7 @@
       "name": "Audit Script",
       "description": "audit-harness.sh checks all 6 subsystems including maker-checker",
       "status": "pending",
+      "evidencePath": null,
       "evidence": null,
       "testedAt": null,
       "verifiedBy": null,
