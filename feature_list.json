@@ -1,0 +1,39 @@
+{
+  "project": "harness-template",
+  "description": "Harness repository for Antigravity + Neon projects with maker-checker loop",
+  "features": [
+    {
+      "id": "harness-setup",
+      "name": "Harness Setup",
+      "description": "All harness files created and verified",
+      "status": "pending",
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    },
+    {
+      "id": "init-script",
+      "name": "Init Script",
+      "description": "init.sh runs successfully and verifies all files",
+      "status": "pending",
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    },
+    {
+      "id": "audit-script",
+      "name": "Audit Script",
+      "description": "audit-harness.sh checks all 6 subsystems including maker-checker",
+      "status": "pending",
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    }
+  ]
+}
