@@ -5,7 +5,7 @@
 
 ## Session 0 - Setup
 
-**Date**: [YYYY-MM-DD]
+**Date**: 2026-12-01
 **Goal**: Set up harness repository with maker-checker loop
 **What was done**:
 - Created all harness files including maker-prompt.md, checker-prompt.md, evaluation-report.md, loop-state.md
@@ -60,3 +60,23 @@
 - Evaluator noted 3 minor non-blocking observations in `evaluations/evaluation-report-init-script-iter-1.md` (empty-string `""` arg fallback, missing-parser error wording, and 13/16-line headroom below 200 lines).
 
 **Next session**: Pick the next pending feature (`audit-script`) in `feature_list.json` and run the automated Maker-Checker Loop.
+
+## Session 3 - 2026-12-01
+
+**Goal**: Complete and verify feature `audit-script` (`audit-harness.sh checks all 6 subsystems including maker-checker`) and resolve user-requested non-blocking hygiene fixes
+**What was done**:
+- Upgraded `tools/audit-harness.sh` (176 lines, LF, `-rwxr-xr-x`, 35 checks across all 6 subsystems): fixed critical Scope bug where `has_pending_features` failed when 0 pending features remained, replacing it with non-empty `features` schema validation (unique `id`, `name`, valid `status`) and `<= 1` `pending-review` enforcement; added Maker-Checker `pass_integrity` verification (`verifiedBy="evaluator"` + existing regular file at safe relative `evidencePath`), `invoke_subagent` check, `skills/*/SKILL.md`, `quality-document.md`, `.gitignore`, executable + LF script checks, `< 200` line-limit check across 16 core harness files, Windows Store `python3` stub guard, and `-h`/`--help`/arg/empty-target CLI hardening.
+- Created isolated automated test suite `tools/test-audit-harness.sh` (178 lines, LF, `-rwxr-xr-x`) with 17 named tests covering CLI args/flags, all-pending and all-pass fixtures, and failure paths across all 6 subsystems.
+- Resolved both user-requested non-blocking items: filled Session 0 date (`2026-12-01`, matching commit `d33ee69`) in `progress.md` and verified `quality-document.md` is pure UTF-8 ASCII (`BOM: false`, `hasNonAscii: false`, `CR: 0`).
+- Executed automated Maker-Checker Loop via `invoke_subagent`:
+  - Iteration 1: Fresh independent Evaluator (`e0be182a-2598-4fdb-9418-4a5ceb757a18`) ran independent verification (Node + Python fallback, edge-case probes, encoding & line-count audits), returned `PASS` (Avg `4.44 / 5.00`, min `4/5`, Evidence `5/5`), created immutable `evaluations/evaluation-report-audit-script-iter-1.md`, and set `audit-script` to `status = "pass"`, `verifiedBy = "evaluator"`.
+- Completed Step 9 handoff, removed transient `evaluation-request.md`, re-ran all verification scripts (`init.sh` 23/0/1, `audit-harness.sh` 35/0, `test-audit-harness.sh` 17/0, `test-init.sh` 16/0), and committed cleanly.
+
+**Decisions**:
+- Kept `tools/audit-harness.sh` standalone and under 200 lines (176 lines) with zero unsafe shell interpolation (all inputs passed via `process.argv`/`sys.argv` and stdin).
+- Kept `feature_list.json` compact and strictly under 200 lines (174 lines) so all 3 harness features fit cleanly inside the line-length limit.
+
+**Issues**:
+- Evaluator noted 4 minor non-blocking observations in `evaluations/evaluation-report-audit-script-iter-1.md` (Windows drive-letter absolute-path parity between Python and Node in `pass_integrity`, noisy secondary labels when JSON is malformed, optional extension of line-limit checks to `skills/` and `tools/test-*.sh`, and Test 1 external-cwd comment).
+
+**Next session**: All 3 harness template features (`harness-setup`, `init-script`, `audit-script`) are now verified `pass`; ready to initialize concrete application features in `feature_list.json` and `docs/`.

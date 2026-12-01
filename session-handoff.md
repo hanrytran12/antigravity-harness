@@ -3,33 +3,33 @@
 ## Last Session: 2026-12-01
 
 ### What Was Accomplished
-- Completed feature `init-script` (`Init Script`) in 1 Maker-Checker iteration with independent Evaluator verdict **PASS** (`4.33 / 5.00`, `verifiedBy = "evaluator"`, report at `evaluations/evaluation-report-init-script-iter-1.md`).
-- Hardened `init.sh` (187 lines, LF, `-rwxr-xr-x`) to verify all 15 required harness files (including `.gitignore`), `feature_list.json` and `package.json` JSON validity, `evaluations/`/`docs/`/`skills/`, executable + LF hygiene for `init.sh` and `tools/audit-harness.sh`, optional `[target-dir]` + `-h`/`--help` + arg validation, and safe `has_npm_script()` with zero shell interpolation.
-- Added 16-test isolated automated suite in `tools/test-init.sh` (184 lines, LF, `-rwxr-xr-x`) with automatic temp-dir cleanup (`trap`).
-- Verified `bash init.sh` (23/0/1), `bash tools/test-init.sh` (16/0), and `bash tools/audit-harness.sh .` (25/0) via Git Bash, removed transient `evaluation-request.md`, and committed cleanly.
+- Completed feature `audit-script` (`Audit Script`) in 1 Maker-Checker iteration with independent Evaluator verdict **PASS** (`4.44 / 5.00`, min `4/5`, Evidence `5/5`, `verifiedBy = "evaluator"`, report at `evaluations/evaluation-report-audit-script-iter-1.md`).
+- Upgraded `tools/audit-harness.sh` (176 lines, LF, `100755`, 35 checks across all 6 subsystems) to fix the 0-pending Scope bug, enforce valid non-empty `features` schema and `<= 1` `pending-review`, verify Maker-Checker `pass_integrity` (`verifiedBy="evaluator"` + existing report file), enforce `< 200` line limits and LF/executable script hygiene, guard against the Windows Store `python3` stub, and harden CLI arguments (`-h`/`--help`, empty/extra args, `cd --`).
+- Added 17-test isolated automated suite `tools/test-audit-harness.sh` (178 lines, LF, `100755`) with automatic temp-dir cleanup (`trap`).
+- Resolved both user-requested non-blocking items: filled Session 0 date (`2026-12-01`) in `progress.md` and verified pure UTF-8 ASCII encoding (zero BOM, zero non-ASCII, zero CR) in `quality-document.md`.
+- Verified `bash init.sh` (23/0/1), `bash tools/audit-harness.sh .` (35/0), `bash tools/test-audit-harness.sh` (17/0), and `bash tools/test-init.sh` (16/0), removed transient `evaluation-request.md`, and committed cleanly.
 
 ### What Remains
-- Pending feature `audit-script` in `feature_list.json` (`audit-harness.sh checks all 6 subsystems including maker-checker`).
-- Optional non-blocking polish items noted by Evaluator for future `init.sh` edits: `${1-$SCRIPT_DIR}` + `cd --` for empty/dash-prefixed args, distinct message when no JSON validator binary is on `PATH`, and helper extraction if approaching 200 lines.
+- All 3 baseline harness template features (`harness-setup`, `init-script`, `audit-script`) in `feature_list.json` are now verified `pass`.
+- Next work: customize `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, and `feature_list.json` for a concrete application project, or optionally address minor non-blocking polish items noted in `evaluations/evaluation-report-audit-script-iter-1.md` (e.g., `os.path.isabs(ep)` / `path.isAbsolute(ep)` parity in `pass_integrity`).
 
 ### Decisions Made
-- Used portable `LC_ALL=C tr -cd '\r' | wc -c` for CRLF detection (works cleanly across Windows Git Bash, macOS, and Linux).
-- Kept `python3` fallback guarded by `python3 --version` to bypass the Windows Store alias stub.
-- Kept `evaluation-request.md` transient and removed it after `PASS` before committing.
+- Replaced `has_pending_features` in `tools/audit-harness.sh` with non-empty `features` schema + `<= 1` `pending-review` so audits pass cleanly both during review of the final feature and after all features pass.
+- Kept `quality-document.md` and `progress.md` strictly pure UTF-8 ASCII (LF, no BOM) to prevent Windows encoding/font mojibake.
 
 ### Files Modified
-- `init.sh`, `tools/test-init.sh`
-- `evaluations/evaluation-report-init-script-iter-1.md`
+- `tools/audit-harness.sh`, `tools/test-audit-harness.sh`
+- `evaluations/evaluation-report-audit-script-iter-1.md`
 - `feature_list.json`, `loop-state.md`, `progress.md`, `session-handoff.md`, `quality-document.md`, `clean-state-checklist.md`
 
 ### Blockers
 - None.
 
 ### Next Steps
-- Start Session 3 by following Startup Rules in `AGENTS.md`, then pick `audit-script` (`status = "pending"`) and execute the automated Maker-Checker Loop.
+- Start the next session by following Startup Rules in `AGENTS.md`, then add new project features to `feature_list.json` (status `pending`) or push local commits if requested by the human.
 
 ### Loop State
-- Current feature: `init-script` (Init Script) — next pending: `audit-script`
+- Current feature: `audit-script` (Audit Script) - all 3 template features verified `pass`
 - Current status (pending/pending-review/pass/failed): `pass`
-- Last evaluator verdict: `PASS` (4.33 / 5.00 at `2026-12-01T18:15:19+07:00`)
+- Last evaluator verdict: `PASS` (4.44 / 5.00 at `2026-12-01T18:34:54+07:00`)
 - Loop iterations so far: 1

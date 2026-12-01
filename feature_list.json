@@ -136,13 +136,39 @@
       "id": "audit-script",
       "name": "Audit Script",
       "description": "audit-harness.sh checks all 6 subsystems including maker-checker",
-      "status": "pending",
-      "evidencePath": null,
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-audit-script-iter-1.md",
+      "evidence": {
+        "iteration": 1,
+        "filesModified": ["tools/audit-harness.sh", "tools/test-audit-harness.sh", "progress.md", "feature_list.json", "loop-state.md", "evaluation-request.md"],
+        "changesSummary": [
+          "tools/audit-harness.sh (176 lines, LF, -rwxr-xr-x): Fixed Scope subsystem bug when 0 pending features remain (replaced has_pending_features with valid non-empty features schema + <=1 pending-review check); added pass-integrity audit (verifiedBy='evaluator' + existing report file at evidencePath), invoke_subagent check, skills/, quality-document.md, .gitignore, executable+LF script checks, <200 line-limit check, Windows Store python3 stub guard, and -h/--help/arg/empty-target CLI hardening",
+          "tools/test-audit-harness.sh (178 lines, LF, -rwxr-xr-x): Added 17 isolated automated tests covering CLI args/flags, all-pending & all-pass fixtures, and failure paths across all 6 subsystems including self-marked pass and missing report files",
+          "User-requested non-blocking fixes: Filled Session 0 date in progress.md (2026-12-01 from commit d33ee69) and verified quality-document.md is pure UTF-8 ASCII (0 BOM, 0 non-ASCII, 0 CR; prior U+2014 em-dash eliminated)"
+        ],
+        "tests": {
+          "suites": ["tools/test-audit-harness.sh (17/17 PASS)", "tools/test-init.sh (16/16 PASS)"],
+          "auditTestNames": [
+            "test_live_repository_passes", "test_help_flag_exits_zero", "test_too_many_args_fails", "test_empty_target_arg_fails",
+            "test_missing_target_dir_fails", "test_valid_fixture_pending_passes", "test_valid_fixture_all_pass_verified_passes",
+            "test_missing_instruction_file_fails", "test_invalid_feature_list_json_fails", "test_crlf_init_script_fails",
+            "test_file_over_200_lines_fails", "test_empty_features_array_fails", "test_multiple_pending_review_fails",
+            "test_missing_handoff_loop_state_fails", "test_missing_evaluations_dir_fails",
+            "test_self_marked_pass_without_evaluator_fails", "test_pass_missing_evidence_report_fails"
+          ]
+        },
+        "commands": [
+          {"command": "bash -n tools/audit-harness.sh && bash -n tools/test-audit-harness.sh", "exitCode": 0, "summary": "Syntax OK for both scripts"},
+          {"command": "bash init.sh", "exitCode": 0, "summary": "Passed: 23 | Failed: 0 | Skipped: 1"},
+          {"command": "bash tools/audit-harness.sh .", "exitCode": 0, "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified; Python fallback also 35/0)"},
+          {"command": "bash tools/test-audit-harness.sh && bash tools/test-init.sh", "exitCode": 0, "summary": "audit tests 17/0 PASS; init tests 16/0 PASS"}
+        ]
+      },
+      "testedAt": "2026-12-01T18:27:11+07:00",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-01T18:34:54+07:00",
+      "loopIterations": 1,
+      "evaluatorNotes": "Iteration 1 PASS (Avg 4.44/5, min 4/5, Evidence 5/5): Independent verification passed for init.sh (23/0/1), tools/audit-harness.sh (35/0 on Node and Python fallback), tools/test-audit-harness.sh (17/0 from repo root and /tmp), tools/test-init.sh (16/0), bash -n, JSON validity, line counts (<200 across all files; feature_list.json 174 lines post-update), LF endings (cr=0), permissions (-rwxr-xr-x), progress.md Session 0 date (2026-12-01), quality-document.md pure ASCII UTF-8 check, edge-case probes, and full diff review. Zero blocking issues; 4 minor non-blocking observations noted in evaluations/evaluation-report-audit-script-iter-1.md."
     }
   ]
 }
