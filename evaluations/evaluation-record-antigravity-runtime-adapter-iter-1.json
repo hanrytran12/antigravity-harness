@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "antigravity-runtime-adapter",
+  "runId": "run-20261201132812-1894dddf",
+  "iteration": 1,
+  "iterationId": "antigravity-runtime-adapter-iter-1",
+  "evaluatedAt": "2026-12-01T13:35:05.439Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "FAIL",
+  "snapshotHash": "sha256:0fbdd9601e6eb2663b4a4128112b7101950b321a551ddbb8faac07e4ae2f8fed",
+  "gitHead": "f3124afba957e25802eb1025c4fdd112ed64dce0",
+  "reportPath": "evaluations/evaluation-report-antigravity-runtime-adapter-iter-1.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 3,
+    "documentationQuality": 4,
+    "stateManagement": 5,
+    "verificationMechanisms": 2,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 4
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 23 | suites 7 | pass 23 | fail 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: antigravity-runtime-adapter, activePhase: awaiting_review, pass: 5, pending-review: 1, pending: 7, failed: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:0fbdd9601e6eb2663b4a4128112b7101950b321a551ddbb8faac07e4ae2f8fed (50 files, gitHead f3124afba957e25802eb1025c4fdd112ed64dce0)"
+    },
+    {
+      "command": "node dist/src/cli/index.js capabilities --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "platform: generic, mode: manual_fresh_session, programmaticExecutorAvailable: false, agentLayerSubagentToolDeclared: false"
+    },
+    {
+      "command": "node dist/src/cli/index.js handoff --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "emitted unbiased CheckerInputPacket bound to run-20261201132812-1894dddf and verified snapshotHash"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 0"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 16 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 17 | Failed: 0"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [
+      "src/adapters/capability-detector.ts L58-97: buildCheckerInputPacket() does not assert run.featureId === feature.id (silently emits cross-feature mismatched packet) and does not validate expectedRecordPath/expectedReportPath with assertSafeRelativePath(..., 'evaluations') (malformed feature.id '../evil' emits path-traversal path).",
+      "tests/antigravity-adapter.test.ts L56-167: Comment L103 falsely claims thrown-error coverage ('and thrown error') without testing a thrown/rejected executor error; omits empty (0-byte), escaping/traversal/symlink, and partial missing executor output tests (Plan AC #3); omits CLI handoff negative-path (ERR_ILLEGAL_TRANSITION) and payload assertions, invalid timeoutMs, missing snapshotHash / unsafe planPath / mismatched featureId checks, and mock-adapter -> applyQualityGate() integration."
+    ],
+    "nonBlocking": [
+      "src/cli/index.ts L88: handoff uses fs.existsSync instead of verifying isFile(), causing a directory at plans/<id>.md to be included in requiredInputFiles.",
+      "src/adapters/capability-detector.ts L53: workspaceIsolation defaults to 'inherit' even when platform === 'generic' and mode === 'manual_fresh_session' instead of 'unknown'.",
+      "src/adapters/antigravity-adapter.ts L53-54 & L156: fallback_required calls this.now() twice instead of capturing finishedMs once, and non-timeout catch hardcodes ERR_QUALITY_GATE_FAILED instead of preserving HarnessError codes.",
+      "plans/antigravity-runtime-adapter.md L21-26: Planned Files list omits src/adapters/capability-detector.ts."
+    ]
+  }
+}

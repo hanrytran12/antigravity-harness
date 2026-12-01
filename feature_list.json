@@ -1,4 +1,5 @@
 {
+  "schemaVersion": "2.0.0",
   "project": "harness-template",
   "description": "Harness repository for Antigravity + Neon projects with maker-checker loop",
   "features": [
@@ -140,28 +141,65 @@
       "evidencePath": "evaluations/evaluation-report-audit-script-iter-1.md",
       "evidence": {
         "iteration": 1,
-        "filesModified": ["tools/audit-harness.sh", "tools/test-audit-harness.sh", "progress.md", "feature_list.json", "loop-state.md", "evaluation-request.md"],
+        "filesModified": [
+          "tools/audit-harness.sh",
+          "tools/test-audit-harness.sh",
+          "progress.md",
+          "feature_list.json",
+          "loop-state.md",
+          "evaluation-request.md"
+        ],
         "changesSummary": [
           "tools/audit-harness.sh (176 lines, LF, -rwxr-xr-x): Fixed Scope subsystem bug when 0 pending features remain (replaced has_pending_features with valid non-empty features schema + <=1 pending-review check); added pass-integrity audit (verifiedBy='evaluator' + existing report file at evidencePath), invoke_subagent check, skills/, quality-document.md, .gitignore, executable+LF script checks, <200 line-limit check, Windows Store python3 stub guard, and -h/--help/arg/empty-target CLI hardening",
           "tools/test-audit-harness.sh (178 lines, LF, -rwxr-xr-x): Added 17 isolated automated tests covering CLI args/flags, all-pending & all-pass fixtures, and failure paths across all 6 subsystems including self-marked pass and missing report files",
           "User-requested non-blocking fixes: Filled Session 0 date in progress.md (2026-12-01 from commit d33ee69) and verified quality-document.md is pure UTF-8 ASCII (0 BOM, 0 non-ASCII, 0 CR; prior U+2014 em-dash eliminated)"
         ],
         "tests": {
-          "suites": ["tools/test-audit-harness.sh (17/17 PASS)", "tools/test-init.sh (16/16 PASS)"],
+          "suites": [
+            "tools/test-audit-harness.sh (17/17 PASS)",
+            "tools/test-init.sh (16/16 PASS)"
+          ],
           "auditTestNames": [
-            "test_live_repository_passes", "test_help_flag_exits_zero", "test_too_many_args_fails", "test_empty_target_arg_fails",
-            "test_missing_target_dir_fails", "test_valid_fixture_pending_passes", "test_valid_fixture_all_pass_verified_passes",
-            "test_missing_instruction_file_fails", "test_invalid_feature_list_json_fails", "test_crlf_init_script_fails",
-            "test_file_over_200_lines_fails", "test_empty_features_array_fails", "test_multiple_pending_review_fails",
-            "test_missing_handoff_loop_state_fails", "test_missing_evaluations_dir_fails",
-            "test_self_marked_pass_without_evaluator_fails", "test_pass_missing_evidence_report_fails"
+            "test_live_repository_passes",
+            "test_help_flag_exits_zero",
+            "test_too_many_args_fails",
+            "test_empty_target_arg_fails",
+            "test_missing_target_dir_fails",
+            "test_valid_fixture_pending_passes",
+            "test_valid_fixture_all_pass_verified_passes",
+            "test_missing_instruction_file_fails",
+            "test_invalid_feature_list_json_fails",
+            "test_crlf_init_script_fails",
+            "test_file_over_200_lines_fails",
+            "test_empty_features_array_fails",
+            "test_multiple_pending_review_fails",
+            "test_missing_handoff_loop_state_fails",
+            "test_missing_evaluations_dir_fails",
+            "test_self_marked_pass_without_evaluator_fails",
+            "test_pass_missing_evidence_report_fails"
           ]
         },
         "commands": [
-          {"command": "bash -n tools/audit-harness.sh && bash -n tools/test-audit-harness.sh", "exitCode": 0, "summary": "Syntax OK for both scripts"},
-          {"command": "bash init.sh", "exitCode": 0, "summary": "Passed: 23 | Failed: 0 | Skipped: 1"},
-          {"command": "bash tools/audit-harness.sh .", "exitCode": 0, "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified; Python fallback also 35/0)"},
-          {"command": "bash tools/test-audit-harness.sh && bash tools/test-init.sh", "exitCode": 0, "summary": "audit tests 17/0 PASS; init tests 16/0 PASS"}
+          {
+            "command": "bash -n tools/audit-harness.sh && bash -n tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "Syntax OK for both scripts"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 23 | Failed: 0 | Skipped: 1"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified; Python fallback also 35/0)"
+          },
+          {
+            "command": "bash tools/test-audit-harness.sh && bash tools/test-init.sh",
+            "exitCode": 0,
+            "summary": "audit tests 17/0 PASS; init tests 16/0 PASS"
+          }
         ]
       },
       "testedAt": "2026-12-01T18:27:11+07:00",
@@ -170,15 +208,405 @@
       "loopIterations": 1,
       "evaluatorNotes": "Iteration 1 PASS (Avg 4.44/5, min 4/5, Evidence 5/5): Independent verification passed for init.sh (23/0/1), tools/audit-harness.sh (35/0 on Node and Python fallback), tools/test-audit-harness.sh (17/0 from repo root and /tmp), tools/test-init.sh (16/0), bash -n, JSON validity, line counts (<200 across all files; feature_list.json 174 lines post-update), LF endings (cr=0), permissions (-rwxr-xr-x), progress.md Session 0 date (2026-12-01), quality-document.md pure ASCII UTF-8 check, edge-case probes, and full diff review. Zero blocking issues; 4 minor non-blocking observations noted in evaluations/evaluation-report-audit-script-iter-1.md."
     },
-    {"id": "runtime-state-machine", "name": "Runtime State Machine", "description": "Deterministic lifecycle controller with explicit states/phases, workspace locking, atomic persistence, and minimal CLI", "priority": "P0", "dependencies": [], "acceptanceCriteria": ["Valid transitions succeed and illegal transitions fail with machine-readable error codes", "Concurrent feature execution is rejected via workspace lock with safe stale-lock recovery", "Atomic state persistence prevents corruption on interrupted writes while preserving existing history", "Automated unit tests cover all state/phase transitions and locking"], "status": "pass", "evidencePath": "evaluations/evaluation-report-runtime-state-machine-iter-2.md", "evidence": {"iteration": 2, "files": ["package.json", "tsconfig.json", "package-lock.json", ".gitignore", "tools/audit-harness.sh", "plans/runtime-state-machine.md", "src/shared/errors.ts", "src/shared/atomic-fs.ts", "src/shared/lock-inspector.ts", "src/shared/workspace-lock.ts", "src/domain/types.ts", "src/domain/transitions.ts", "src/runtime/run-helpers.ts", "src/runtime/state-store.ts", "src/runtime/state-verifier.ts", "src/runtime/state-machine.ts", "src/cli/index.ts", "tests/fixture-helper.ts", "tests/transitions.test.ts", "tests/state-machine.test.ts", "tests/workspace-lock.test.ts"], "iteration2Fixes": ["Blocked maker transition to awaiting_review/under_review/quality_gate/retrying/final_verifying/completed and exiting evaluator/escalated phases; guarded idle reset against pending-review", "Eliminated lock TOCTOU race with ENOENT handling and configurable corruptGraceMs (default 2000ms) + mtime guard; split src/shared/lock-inspector.ts", "Fixed saveFeatureCatalog schemaVersion overwrite and forwarded clock/pidChecker/corruptGraceMs to verifyStateIntegrity", "Added isSafeRelativeFilePath + isFile() check, dependencies/iteration/ownerRole schema checks, realpath isDirectExecution, extra-arg rejection, and 11-test / 3-suite exhaustive tests"], "commands": [{"cmd": "npm run check", "exit": 0}, {"cmd": "npm test", "exit": 0, "summary": "11/11 PASS (3 suites)"}, {"cmd": "node dist/src/cli/index.js verify --json", "exit": 0, "summary": "valid=true, pending=9, pending-review=1, failed=0, pass=3"}, {"cmd": "bash init.sh", "exit": 0, "summary": "27/0/0 PASS"}, {"cmd": "bash tools/audit-harness.sh .", "exit": 0, "summary": "35/0 PASS"}, {"cmd": "bash tools/test-audit-harness.sh && bash tools/test-init.sh", "exit": 0, "summary": "17/0 & 16/0 PASS"}]}, "testedAt": "2026-12-01T19:31:44+07:00", "verifiedBy": "evaluator", "verifiedAt": "2026-12-01T19:39:16+07:00", "loopIterations": 2, "evaluatorNotes": "Iteration 1 FAIL (Avg 3.44/5; 4 blocking issues). Iteration 2 PASS (Avg 4.67/5, min 4/5, Evidence 5/5): All 4 blocking issues and 4 non-blocking observations resolved and independently verified via npm check/build/test (11/11, 3 suites), CLI verify/status/help, init.sh (27/0/0), audit-harness.sh (35/0), test-init.sh (16/0), test-audit-harness.sh (17/0), static hygiene (<200 lines max 186, 0 CRLF, clean layers), and 10 adversarial probes. 3 minor non-blocking observations noted in evaluations/evaluation-report-runtime-state-machine-iter-2.md."},
-    {"id": "quality-gate-enforcement", "name": "Trustworthy Quality Gate", "description": "Evidence-bound quality gate with machine-readable evaluation schema, source snapshot binding, and path/symlink containment", "priority": "P0", "dependencies": ["runtime-state-machine"], "acceptanceCriteria": ["Manual verifiedBy metadata alone is insufficient for PASS", "Missing, malformed, FAIL, fabricated, path-traversal, or symlink-escaping reports are rejected", "Stale approvals are invalidated when reviewed source files change", "Valid independent evaluation authorizes PASS with full regression test coverage"], "status": "pass", "evidencePath": "evaluations/evaluation-report-quality-gate-enforcement-iter-3.md", "evidence": {"iteration": 3, "snapshotHash": "sha256:0a60597ea28ba2be61fa4e3be65ece80c871f5a170a2c28da0eeca9754dc6e11", "files": ["plans/quality-gate-enforcement.md", "src/shared/path-guard.ts", "src/shared/snapshot-hash.ts", "src/domain/evaluation-schema.ts", "src/runtime/quality-gate.ts", "src/runtime/gate-applier.ts", "src/runtime/run-helpers.ts", "src/runtime/state-verifier.ts", "src/runtime/state-machine.ts", "src/domain/transitions.ts", "src/shared/workspace-lock.ts", "src/cli/index.ts", "tests/fixture-helper.ts", "tests/transitions.test.ts", "tests/quality-gate.test.ts", "tests/quality-gate-security.test.ts", "tests/quality-gate-retry.test.ts"], "iteration3Fixes": ["Moved snapshotHash inside evidence on quality-gate-enforcement in feature_list.json so post-PASS verifyStateIntegrity() passes cleanly prior to v2 runtime lifecycle migration in Features 3-10", "Added explicit iteration mismatch and missing reportPath (valid record -> missing report file) assertions in tests/quality-gate-security.test.ts", "Hardened resolveEvaluationRoot() to unconditionally reject evaluations/ symlinks (even in-repo targets) and replaced fs.existsSync with lstatOrNull() in path-guard.ts so dangling symlinks throw ERR_PATH_CONTAINMENT", "Forwarded overrides.gitHead in makeValidEvaluationRecord()"], "commands": [{"cmd": "npm run check", "exit": 0}, {"cmd": "npm test", "exit": 0, "summary": "19/19 PASS (6 suites)"}, {"cmd": "node dist/src/cli/index.js snapshot --json", "exit": 0, "summary": "sha256:0a60597ea28ba2be61fa4e3be65ece80c871f5a170a2c28da0eeca9754dc6e11 (45 files)"}, {"cmd": "bash init.sh", "exit": 0, "summary": "27/0/0 PASS"}, {"cmd": "bash tools/audit-harness.sh .", "exit": 0, "summary": "35/0 PASS"}, {"cmd": "bash tools/test-audit-harness.sh && bash tools/test-init.sh", "exit": 0, "summary": "17/0 & 16/0 PASS"}]}, "testedAt": "2026-12-01T20:13:59+07:00", "verifiedBy": "evaluator", "verifiedAt": "2026-12-01T20:20:54+07:00", "loopIterations": 3, "evaluatorNotes": "Iteration 1 FAIL (Avg 3.56/5; 5 blocking issues). Iteration 2 FAIL (Avg 4.00/5; Criterion 4 = 2/5, 2 blocking issues). Iteration 3 PASS (Avg 4.67/5, min 4/5, Evidence 4/5): Both Iter 2 blocking issues and all 3 non-blocking hardening observations resolved and independently verified via npm check/build/test (19/19, 6 suites), CLI verify (valid=true pre- and post-PASS) & snapshot (sha256:0a60597ea28ba2be61fa4e3be65ece80c871f5a170a2c28da0eeca9754dc6e11, 45 files), init.sh (27/0/0), audit-harness.sh (35/0), test-init.sh (16/0), test-audit-harness.sh (17/0), static hygiene (61 files, <200 lines max 189, 0 CRLF, clean layers), and 4 independent probes (post-PASS verify, in-repo evaluations/ symlink, dangling dir/file symlinks, fixture gitHead). 3 minor non-blocking observations noted in evaluations/evaluation-report-quality-gate-enforcement-iter-3.md."},
-    {"id": "antigravity-runtime-adapter", "name": "Antigravity Runtime Adapter", "description": "Platform adapter separating lifecycle logic from Antigravity capability detection, subagent delegation, and safe fallback", "priority": "P0", "dependencies": ["runtime-state-machine", "quality-gate-enforcement"], "acceptanceCriteria": ["Platform capabilities are explicitly detected or configured without fabricating SDKs/APIs", "Checker failure, timeout, and missing output are observable and never silently replaced with Maker self-eval", "Unavailable automation triggers an explicit fresh-session fallback", "Adapter behavior is thoroughly tested using mock execution interfaces"], "status": "pending", "evidencePath": null, "evidence": null, "testedAt": null, "verifiedBy": null, "verifiedAt": null, "loopIterations": 0},
-    {"id": "runtime-recovery", "name": "Retry, Recovery & Resume", "description": "Bounded retry budgets, timeouts, checkpoints, idempotent resume, crash recovery, and escalation", "priority": "P1", "dependencies": ["runtime-state-machine", "quality-gate-enforcement", "antigravity-runtime-adapter"], "acceptanceCriteria": ["Interrupted execution resumes cleanly from checkpoints without duplicate verdicts or discarding user changes", "Separate retry budgets (default max 3 Maker-Checker iterations) and timeouts are enforced by code", "Crash before Checker invocation and crash after Checker completion recover deterministically", "Exhausted budgets escalate to human and block further automatic retries"], "status": "pending", "evidencePath": null, "evidence": null, "testedAt": null, "verifiedBy": null, "verifiedAt": null, "loopIterations": 0},
-    {"id": "safe-bootstrap", "name": "Safe Bootstrap & Verification", "description": "Separate read-only environment verification from explicit setup/install with fail-closed mandatory checks", "priority": "P1", "dependencies": ["runtime-state-machine"], "acceptanceCriteria": ["Default init.sh verification is read-only and avoids unconditional npm install", "Explicit setup flag runs lockfile-based reproducible installation", "Missing mandatory verification commands fail closed; PASS/FAIL/SKIP/N/A are distinct", "Cross-platform shell compatibility (Windows Git Bash, Linux, macOS) and LF endings maintained"], "status": "pending", "evidencePath": null, "evidence": null, "testedAt": null, "verifiedBy": null, "verifiedAt": null, "loopIterations": 0},
-    {"id": "context-planning-management", "name": "Context & Planning Management", "description": "Startup context manifest, required acceptance criteria, persistent plans, dependency gating, and scope enforcement", "priority": "P1", "dependencies": ["runtime-state-machine", "runtime-recovery"], "acceptanceCriteria": ["Features require acceptance criteria and an active plan under plans/ before implementation", "Features with unresolved dependencies cannot start automatically", "Changed files are validated against active feature scope with unexpected expansion reported", "Plans and minimal context manifest survive session interruption"], "status": "pending", "evidencePath": null, "evidence": null, "testedAt": null, "verifiedBy": null, "verifiedAt": null, "loopIterations": 0},
-    {"id": "runtime-observability", "name": "Observability & Audit Trail", "description": "Structured JSONL runtime events, secret redaction, status summary, and historical event archival", "priority": "P1", "dependencies": ["runtime-state-machine", "runtime-recovery"], "acceptanceCriteria": ["Structured JSONL events capture run/feature/iteration/role/phase/outcome/commands/retries/escalations", "Complete feature lifecycle can be reconstructed from recorded events", "Secrets and sensitive patterns are redacted before persistence", "Historical events archive separately from active startup context"], "status": "pending", "evidencePath": null, "evidence": null, "testedAt": null, "verifiedBy": null, "verifiedAt": null, "loopIterations": 0},
-    {"id": "lifecycle-e2e-testing", "name": "End-to-End Lifecycle Testing", "description": "Automated 20-scenario behavioral test suite covering happy, failure, security, and crash-recovery lifecycle paths", "priority": "P1", "dependencies": ["runtime-state-machine", "quality-gate-enforcement", "antigravity-runtime-adapter", "runtime-recovery", "safe-bootstrap", "context-planning-management", "runtime-observability"], "acceptanceCriteria": ["All 20 mandatory lifecycle scenarios pass reproducibly in isolated temporary workspaces", "Simulated integration tests are clearly separated from real Antigravity integration evidence", "All existing shell and unit regression tests continue to pass"], "status": "pending", "evidencePath": null, "evidence": null, "testedAt": null, "verifiedBy": null, "verifiedAt": null, "loopIterations": 0},
-    {"id": "ci-quality-enforcement", "name": "CI & Final Enforcement", "description": "GitHub Actions CI workflow enforcing init, audit, type-check, unit/E2E tests, schema validation, and branch protection docs", "priority": "P1", "dependencies": ["safe-bootstrap", "lifecycle-e2e-testing"], "acceptanceCriteria": ["GitHub Actions workflow runs init, audit, type-check, unit tests, E2E tests, and shell syntax checks", "Invalid harness state, unauthorized PASS, or failed mandatory tests fail CI", "Recommended branch protection and required status checks are documented honestly without claiming remote config"], "status": "pending", "evidencePath": null, "evidence": null, "testedAt": null, "verifiedBy": null, "verifiedAt": null, "loopIterations": 0},
-    {"id": "harness-v2-final-audit", "name": "Harness Self-Audit & Documentation", "description": "Final documentation alignment, prompt/skill updates, README, migration/trust-model docs, and fresh-project scaffold verification", "priority": "P2", "dependencies": ["runtime-state-machine", "quality-gate-enforcement", "antigravity-runtime-adapter", "runtime-recovery", "safe-bootstrap", "context-planning-management", "runtime-observability", "lifecycle-e2e-testing", "ci-quality-enforcement"], "acceptanceCriteria": ["AGENTS.md, ANTIGRAVITY.md, README.md, docs/, maker/checker prompts, and SKILL.md are updated and contradiction-free", "Trust model, limitations, 200-line policy refinement, and v1->v2 migration path are documented", "A newly scaffolded project cleanly runs the upgraded v2 lifecycle and passes all audits"], "status": "pending", "evidencePath": null, "evidence": null, "testedAt": null, "verifiedBy": null, "verifiedAt": null, "loopIterations": 0}
+    {
+      "id": "runtime-state-machine",
+      "name": "Runtime State Machine",
+      "description": "Deterministic lifecycle controller with explicit states/phases, workspace locking, atomic persistence, and minimal CLI",
+      "priority": "P0",
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Valid transitions succeed and illegal transitions fail with machine-readable error codes",
+        "Concurrent feature execution is rejected via workspace lock with safe stale-lock recovery",
+        "Atomic state persistence prevents corruption on interrupted writes while preserving existing history",
+        "Automated unit tests cover all state/phase transitions and locking"
+      ],
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-runtime-state-machine-iter-2.md",
+      "evidence": {
+        "iteration": 2,
+        "files": [
+          "package.json",
+          "tsconfig.json",
+          "package-lock.json",
+          ".gitignore",
+          "tools/audit-harness.sh",
+          "plans/runtime-state-machine.md",
+          "src/shared/errors.ts",
+          "src/shared/atomic-fs.ts",
+          "src/shared/lock-inspector.ts",
+          "src/shared/workspace-lock.ts",
+          "src/domain/types.ts",
+          "src/domain/transitions.ts",
+          "src/runtime/run-helpers.ts",
+          "src/runtime/state-store.ts",
+          "src/runtime/state-verifier.ts",
+          "src/runtime/state-machine.ts",
+          "src/cli/index.ts",
+          "tests/fixture-helper.ts",
+          "tests/transitions.test.ts",
+          "tests/state-machine.test.ts",
+          "tests/workspace-lock.test.ts"
+        ],
+        "iteration2Fixes": [
+          "Blocked maker transition to awaiting_review/under_review/quality_gate/retrying/final_verifying/completed and exiting evaluator/escalated phases; guarded idle reset against pending-review",
+          "Eliminated lock TOCTOU race with ENOENT handling and configurable corruptGraceMs (default 2000ms) + mtime guard; split src/shared/lock-inspector.ts",
+          "Fixed saveFeatureCatalog schemaVersion overwrite and forwarded clock/pidChecker/corruptGraceMs to verifyStateIntegrity",
+          "Added isSafeRelativeFilePath + isFile() check, dependencies/iteration/ownerRole schema checks, realpath isDirectExecution, extra-arg rejection, and 11-test / 3-suite exhaustive tests"
+        ],
+        "commands": [
+          {
+            "cmd": "npm run check",
+            "exit": 0
+          },
+          {
+            "cmd": "npm test",
+            "exit": 0,
+            "summary": "11/11 PASS (3 suites)"
+          },
+          {
+            "cmd": "node dist/src/cli/index.js verify --json",
+            "exit": 0,
+            "summary": "valid=true, pending=9, pending-review=1, failed=0, pass=3"
+          },
+          {
+            "cmd": "bash init.sh",
+            "exit": 0,
+            "summary": "27/0/0 PASS"
+          },
+          {
+            "cmd": "bash tools/audit-harness.sh .",
+            "exit": 0,
+            "summary": "35/0 PASS"
+          },
+          {
+            "cmd": "bash tools/test-audit-harness.sh && bash tools/test-init.sh",
+            "exit": 0,
+            "summary": "17/0 & 16/0 PASS"
+          }
+        ]
+      },
+      "testedAt": "2026-12-01T19:31:44+07:00",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-01T19:39:16+07:00",
+      "loopIterations": 2,
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 3.44/5; 4 blocking issues). Iteration 2 PASS (Avg 4.67/5, min 4/5, Evidence 5/5): All 4 blocking issues and 4 non-blocking observations resolved and independently verified via npm check/build/test (11/11, 3 suites), CLI verify/status/help, init.sh (27/0/0), audit-harness.sh (35/0), test-init.sh (16/0), test-audit-harness.sh (17/0), static hygiene (<200 lines max 186, 0 CRLF, clean layers), and 10 adversarial probes. 3 minor non-blocking observations noted in evaluations/evaluation-report-runtime-state-machine-iter-2.md."
+    },
+    {
+      "id": "quality-gate-enforcement",
+      "name": "Trustworthy Quality Gate",
+      "description": "Evidence-bound quality gate with machine-readable evaluation schema, source snapshot binding, and path/symlink containment",
+      "priority": "P0",
+      "dependencies": [
+        "runtime-state-machine"
+      ],
+      "acceptanceCriteria": [
+        "Manual verifiedBy metadata alone is insufficient for PASS",
+        "Missing, malformed, FAIL, fabricated, path-traversal, or symlink-escaping reports are rejected",
+        "Stale approvals are invalidated when reviewed source files change",
+        "Valid independent evaluation authorizes PASS with full regression test coverage"
+      ],
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-quality-gate-enforcement-iter-3.md",
+      "evidence": {
+        "iteration": 3,
+        "snapshotHash": "sha256:0a60597ea28ba2be61fa4e3be65ece80c871f5a170a2c28da0eeca9754dc6e11",
+        "files": [
+          "plans/quality-gate-enforcement.md",
+          "src/shared/path-guard.ts",
+          "src/shared/snapshot-hash.ts",
+          "src/domain/evaluation-schema.ts",
+          "src/runtime/quality-gate.ts",
+          "src/runtime/gate-applier.ts",
+          "src/runtime/run-helpers.ts",
+          "src/runtime/state-verifier.ts",
+          "src/runtime/state-machine.ts",
+          "src/domain/transitions.ts",
+          "src/shared/workspace-lock.ts",
+          "src/cli/index.ts",
+          "tests/fixture-helper.ts",
+          "tests/transitions.test.ts",
+          "tests/quality-gate.test.ts",
+          "tests/quality-gate-security.test.ts",
+          "tests/quality-gate-retry.test.ts"
+        ],
+        "iteration3Fixes": [
+          "Moved snapshotHash inside evidence on quality-gate-enforcement in feature_list.json so post-PASS verifyStateIntegrity() passes cleanly prior to v2 runtime lifecycle migration in Features 3-10",
+          "Added explicit iteration mismatch and missing reportPath (valid record -> missing report file) assertions in tests/quality-gate-security.test.ts",
+          "Hardened resolveEvaluationRoot() to unconditionally reject evaluations/ symlinks (even in-repo targets) and replaced fs.existsSync with lstatOrNull() in path-guard.ts so dangling symlinks throw ERR_PATH_CONTAINMENT",
+          "Forwarded overrides.gitHead in makeValidEvaluationRecord()"
+        ],
+        "commands": [
+          {
+            "cmd": "npm run check",
+            "exit": 0
+          },
+          {
+            "cmd": "npm test",
+            "exit": 0,
+            "summary": "19/19 PASS (6 suites)"
+          },
+          {
+            "cmd": "node dist/src/cli/index.js snapshot --json",
+            "exit": 0,
+            "summary": "sha256:0a60597ea28ba2be61fa4e3be65ece80c871f5a170a2c28da0eeca9754dc6e11 (45 files)"
+          },
+          {
+            "cmd": "bash init.sh",
+            "exit": 0,
+            "summary": "27/0/0 PASS"
+          },
+          {
+            "cmd": "bash tools/audit-harness.sh .",
+            "exit": 0,
+            "summary": "35/0 PASS"
+          },
+          {
+            "cmd": "bash tools/test-audit-harness.sh && bash tools/test-init.sh",
+            "exit": 0,
+            "summary": "17/0 & 16/0 PASS"
+          }
+        ]
+      },
+      "testedAt": "2026-12-01T20:13:59+07:00",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-01T20:20:54+07:00",
+      "loopIterations": 3,
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 3.56/5; 5 blocking issues). Iteration 2 FAIL (Avg 4.00/5; Criterion 4 = 2/5, 2 blocking issues). Iteration 3 PASS (Avg 4.67/5, min 4/5, Evidence 4/5): Both Iter 2 blocking issues and all 3 non-blocking hardening observations resolved and independently verified via npm check/build/test (19/19, 6 suites), CLI verify (valid=true pre- and post-PASS) & snapshot (sha256:0a60597ea28ba2be61fa4e3be65ece80c871f5a170a2c28da0eeca9754dc6e11, 45 files), init.sh (27/0/0), audit-harness.sh (35/0), test-init.sh (16/0), test-audit-harness.sh (17/0), static hygiene (61 files, <200 lines max 189, 0 CRLF, clean layers), and 4 independent probes (post-PASS verify, in-repo evaluations/ symlink, dangling dir/file symlinks, fixture gitHead). 3 minor non-blocking observations noted in evaluations/evaluation-report-quality-gate-enforcement-iter-3.md."
+    },
+    {
+      "id": "antigravity-runtime-adapter",
+      "name": "Antigravity Runtime Adapter",
+      "description": "Platform adapter separating lifecycle logic from Antigravity capability detection, subagent delegation, and safe fallback",
+      "priority": "P0",
+      "dependencies": [
+        "runtime-state-machine",
+        "quality-gate-enforcement"
+      ],
+      "acceptanceCriteria": [
+        "Platform capabilities are explicitly detected or configured without fabricating SDKs/APIs",
+        "Checker failure, timeout, and missing output are observable and never silently replaced with Maker self-eval",
+        "Unavailable automation triggers an explicit fresh-session fallback",
+        "Adapter behavior is thoroughly tested using mock execution interfaces"
+      ],
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md",
+      "evidence": {
+        "iteration": 2,
+        "runId": "run-20261201132812-1894dddf",
+        "snapshotHash": "sha256:67416fb9d86ec597a25c76ad8ae9911bbb671ad45adc53678729ee00b0a3bfb2",
+        "iteration2Fixes": [
+          "Enforced run.featureId === feature.id, SAFE_FEATURE_ID_RE, and assertSafeRelativePath on expectedRecordPath/expectedReportPath in buildCheckerInputPacket()",
+          "Added workspaceIsolation generic=unknown default and ANTIGRAVITY_WORKSPACE_ISOLATION env parsing",
+          "Captured single finishedMs timestamp in fallback_required and preserved HarnessError.code in non-timeout catch",
+          "Used fs.statSync().isFile() for planPath detection in src/cli/index.ts",
+          "Expanded adapter tests (24/24 PASS across 8 suites) covering thrown Error/HarnessError, partial/empty/traversal/symlink outputs, invalid timeoutMs, cross-feature/malformed featureId, CLI handoff negative/payload, and mock-adapter -> applyQualityGate PASS"
+        ],
+        "commands": [
+          {
+            "command": "npm run check",
+            "exitCode": 0,
+            "summary": "tsc --noEmit passed"
+          },
+          {
+            "command": "npm test",
+            "exitCode": 0,
+            "summary": "24/24 PASS (8 suites)"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "27/0/0 PASS"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "35/0 PASS"
+          },
+          {
+            "command": "bash tools/test-init.sh && bash tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "16/0 & 17/0 PASS"
+          }
+        ]
+      },
+      "testedAt": "2026-12-01T13:40:26.905Z",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-01T13:46:10.845Z",
+      "loopIterations": 2,
+      "lastRunId": "run-20261201132812-1894dddf",
+      "snapshotHash": "sha256:67416fb9d86ec597a25c76ad8ae9911bbb671ad45adc53678729ee00b0a3bfb2",
+      "evaluationRecordPath": "evaluations/evaluation-record-antigravity-runtime-adapter-iter-2.json",
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 4.11/5, min 2/5 on Criterion 5, Evidence 4/5; 2 blocking issues). Iteration 2 PASS (Avg 4.78/5, min 4/5, Evidence 4/5; V2 gate authorized -> status=pass, phase=completed, record=evaluations/evaluation-record-antigravity-runtime-adapter-iter-2.json): Both Iter 1 blocking issues and all 4 non-blocking polish observations resolved and independently verified via npm check/build/test (24/24 across 8 suites), CLI verify (valid=true pre- and post-PASS), snapshot (sha256:67416fb9d86ec597a25c76ad8ae9911bbb671ad45adc53678729ee00b0a3bfb2, 51 files), capabilities, handoff, init.sh (27/0/0), audit-harness.sh (35/0), test-init.sh (16/0), test-audit-harness.sh (17/0), static hygiene (71 files, all 28 TS files <200 lines max 191, 0 CRLF, clean layers), and 5/5 independent adversarial probes. 4 minor non-blocking observations noted in evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md."
+    },
+    {
+      "id": "runtime-recovery",
+      "name": "Retry, Recovery & Resume",
+      "description": "Bounded retry budgets, timeouts, checkpoints, idempotent resume, crash recovery, and escalation",
+      "priority": "P1",
+      "dependencies": [
+        "runtime-state-machine",
+        "quality-gate-enforcement",
+        "antigravity-runtime-adapter"
+      ],
+      "acceptanceCriteria": [
+        "Interrupted execution resumes cleanly from checkpoints without duplicate verdicts or discarding user changes",
+        "Separate retry budgets (default max 3 Maker-Checker iterations) and timeouts are enforced by code",
+        "Crash before Checker invocation and crash after Checker completion recover deterministically",
+        "Exhausted budgets escalate to human and block further automatic retries"
+      ],
+      "status": "pending",
+      "evidencePath": null,
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    },
+    {
+      "id": "safe-bootstrap",
+      "name": "Safe Bootstrap & Verification",
+      "description": "Separate read-only environment verification from explicit setup/install with fail-closed mandatory checks",
+      "priority": "P1",
+      "dependencies": [
+        "runtime-state-machine"
+      ],
+      "acceptanceCriteria": [
+        "Default init.sh verification is read-only and avoids unconditional npm install",
+        "Explicit setup flag runs lockfile-based reproducible installation",
+        "Missing mandatory verification commands fail closed; PASS/FAIL/SKIP/N/A are distinct",
+        "Cross-platform shell compatibility (Windows Git Bash, Linux, macOS) and LF endings maintained"
+      ],
+      "status": "pending",
+      "evidencePath": null,
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    },
+    {
+      "id": "context-planning-management",
+      "name": "Context & Planning Management",
+      "description": "Startup context manifest, required acceptance criteria, persistent plans, dependency gating, and scope enforcement",
+      "priority": "P1",
+      "dependencies": [
+        "runtime-state-machine",
+        "runtime-recovery"
+      ],
+      "acceptanceCriteria": [
+        "Features require acceptance criteria and an active plan under plans/ before implementation",
+        "Features with unresolved dependencies cannot start automatically",
+        "Changed files are validated against active feature scope with unexpected expansion reported",
+        "Plans and minimal context manifest survive session interruption"
+      ],
+      "status": "pending",
+      "evidencePath": null,
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    },
+    {
+      "id": "runtime-observability",
+      "name": "Observability & Audit Trail",
+      "description": "Structured JSONL runtime events, secret redaction, status summary, and historical event archival",
+      "priority": "P1",
+      "dependencies": [
+        "runtime-state-machine",
+        "runtime-recovery"
+      ],
+      "acceptanceCriteria": [
+        "Structured JSONL events capture run/feature/iteration/role/phase/outcome/commands/retries/escalations",
+        "Complete feature lifecycle can be reconstructed from recorded events",
+        "Secrets and sensitive patterns are redacted before persistence",
+        "Historical events archive separately from active startup context"
+      ],
+      "status": "pending",
+      "evidencePath": null,
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    },
+    {
+      "id": "lifecycle-e2e-testing",
+      "name": "End-to-End Lifecycle Testing",
+      "description": "Automated 20-scenario behavioral test suite covering happy, failure, security, and crash-recovery lifecycle paths",
+      "priority": "P1",
+      "dependencies": [
+        "runtime-state-machine",
+        "quality-gate-enforcement",
+        "antigravity-runtime-adapter",
+        "runtime-recovery",
+        "safe-bootstrap",
+        "context-planning-management",
+        "runtime-observability"
+      ],
+      "acceptanceCriteria": [
+        "All 20 mandatory lifecycle scenarios pass reproducibly in isolated temporary workspaces",
+        "Simulated integration tests are clearly separated from real Antigravity integration evidence",
+        "All existing shell and unit regression tests continue to pass"
+      ],
+      "status": "pending",
+      "evidencePath": null,
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    },
+    {
+      "id": "ci-quality-enforcement",
+      "name": "CI & Final Enforcement",
+      "description": "GitHub Actions CI workflow enforcing init, audit, type-check, unit/E2E tests, schema validation, and branch protection docs",
+      "priority": "P1",
+      "dependencies": [
+        "safe-bootstrap",
+        "lifecycle-e2e-testing"
+      ],
+      "acceptanceCriteria": [
+        "GitHub Actions workflow runs init, audit, type-check, unit tests, E2E tests, and shell syntax checks",
+        "Invalid harness state, unauthorized PASS, or failed mandatory tests fail CI",
+        "Recommended branch protection and required status checks are documented honestly without claiming remote config"
+      ],
+      "status": "pending",
+      "evidencePath": null,
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    },
+    {
+      "id": "harness-v2-final-audit",
+      "name": "Harness Self-Audit & Documentation",
+      "description": "Final documentation alignment, prompt/skill updates, README, migration/trust-model docs, and fresh-project scaffold verification",
+      "priority": "P2",
+      "dependencies": [
+        "runtime-state-machine",
+        "quality-gate-enforcement",
+        "antigravity-runtime-adapter",
+        "runtime-recovery",
+        "safe-bootstrap",
+        "context-planning-management",
+        "runtime-observability",
+        "lifecycle-e2e-testing",
+        "ci-quality-enforcement"
+      ],
+      "acceptanceCriteria": [
+        "AGENTS.md, ANTIGRAVITY.md, README.md, docs/, maker/checker prompts, and SKILL.md are updated and contradiction-free",
+        "Trust model, limitations, 200-line policy refinement, and v1->v2 migration path are documented",
+        "A newly scaffolded project cleanly runs the upgraded v2 lifecycle and passes all audits"
+      ],
+      "status": "pending",
+      "evidencePath": null,
+      "evidence": null,
+      "testedAt": null,
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "loopIterations": 0
+    }
   ]
 }

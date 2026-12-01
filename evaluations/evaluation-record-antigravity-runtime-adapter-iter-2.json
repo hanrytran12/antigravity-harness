@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "antigravity-runtime-adapter",
+  "runId": "run-20261201132812-1894dddf",
+  "iteration": 2,
+  "iterationId": "antigravity-runtime-adapter-iter-2",
+  "evaluatedAt": "2026-12-01T13:46:10.845Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "PASS",
+  "snapshotHash": "sha256:67416fb9d86ec597a25c76ad8ae9911bbb671ad45adc53678729ee00b0a3bfb2",
+  "gitHead": "f3124afba957e25802eb1025c4fdd112ed64dce0",
+  "reportPath": "evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 5,
+    "documentationQuality": 5,
+    "stateManagement": 5,
+    "verificationMechanisms": 5,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 4
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 24 | suites 8 | pass 24 | fail 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: antigravity-runtime-adapter, activePhase: awaiting_review, pass: 5, pending-review: 1, pending: 7, failed: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:67416fb9d86ec597a25c76ad8ae9911bbb671ad45adc53678729ee00b0a3bfb2 (51 files, gitHead f3124afba957e25802eb1025c4fdd112ed64dce0)"
+    },
+    {
+      "command": "node dist/src/cli/index.js capabilities --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "platform: generic, mode: manual_fresh_session, programmaticExecutorAvailable: false, agentLayerSubagentToolDeclared: false, workspaceIsolation: unknown"
+    },
+    {
+      "command": "node dist/src/cli/index.js handoff --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "emitted unbiased CheckerInputPacket bound to run-20261201132812-1894dddf, iteration 2, and verified snapshotHash"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 0"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 16 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 17 | Failed: 0"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [],
+    "nonBlocking": [
+      "evaluation-request.md L27 lists antigravity-adapter.ts as 169 lines (actual 168 lines) and omits capabilities/handoff JSON output excerpts.",
+      "src/cli/index.ts is at 191 lines (9 lines under the 200-line ceiling; extract command handlers in future features) and isRegularFile() uses fs.statSync rather than lstatSync.",
+      "src/adapters/capability-detector.ts buildCheckerInputPacket() could also validate Number.isInteger(run.iteration) && run.iteration >= 1 for direct callers.",
+      "tests/antigravity-adapter.test.ts L151 checks CLI capabilities exitCode === 0 without asserting JSON payload fields (already unit-tested via detectAntigravityCapabilities)."
+    ]
+  }
+}

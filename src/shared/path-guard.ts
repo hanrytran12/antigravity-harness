@@ -140,7 +140,8 @@ function lstatOrNull(target: string): fs.Stats | null {
   try {
     return fs.lstatSync(target);
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") {
       return null;
     }
     throw err;

@@ -2,8 +2,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  buildCheckerInputPacket,
+  detectAntigravityCapabilities
+} from "../adapters/antigravity-adapter.js";
 import { isExecutionPhase } from "../domain/transitions.js";
 import { RuntimeController } from "../runtime/state-machine.js";
+import { loadFeatureCatalog } from "../runtime/state-store.js";
 import { HarnessError, toErrorPayload } from "../shared/errors.js";
 import { computeSourceSnapshot } from "../shared/snapshot-hash.js";
 
@@ -21,6 +26,8 @@ const USAGE = [
   "  transition <phase> [--reason <txt>] Advance active run to a legal execution phase (maker role)",
   "  submit [--snapshot <hash>]          Bind source snapshot and submit active feature for review",
   "  snapshot                            Compute deterministic SHA-256 hash of workspace sources",
+  "  capabilities                        Detect Antigravity/platform delegation capabilities",
+  "  handoff                             Build unbiased CheckerInputPacket for awaiting_review run",
   "  gate <evaluation-record.json>       Verify bound evaluation record and apply quality gate verdict",
   "  resume                              Recover stale lock if present and inspect resumable state",
   "  verify                              Validate canonical state integrity and invariants"
@@ -64,6 +71,23 @@ export function runCli(argv: readonly string[], cwd: string = process.cwd()): Cl
       case "snapshot":
         assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
         return { exitCode: 0, json: wantJson, payload: { ok: true, data: computeSourceSnapshot(root) } };
+      case "capabilities":
+        assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
+        return { exitCode: 0, json: wantJson, payload: { ok: true, data: detectAntigravityCapabilities() } };
+      case "handoff": {
+        assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
+        const snap = controller.status();
+        if (!snap.activeRun || snap.activeRun.phase !== "awaiting_review") {
+          throw new HarnessError("ERR_ILLEGAL_TRANSITION", "Handoff requires an active run in 'awaiting_review' phase");
+        }
+        const feature = loadFeatureCatalog(root).features.find((f) => f.id === snap.activeRun!.featureId);
+        if (!feature) {
+          throw new HarnessError("ERR_FEATURE_NOT_FOUND", `Feature '${snap.activeRun.featureId}' not found`);
+        }
+        const planRel = `plans/${feature.id}.md`;
+        const planPath = isRegularFile(path.join(root, planRel)) ? planRel : undefined;
+        return { exitCode: 0, json: wantJson, payload: { ok: true, data: buildCheckerInputPacket({ run: snap.activeRun, feature, planPath }) } };
+      }
       case "gate": {
         if (!arg1) {
           throw new HarnessError("ERR_CLI_USAGE", "Missing required argument: <evaluation-record-path>");
@@ -149,6 +173,14 @@ if (isDirectExecution()) {
     process.stderr.write(`${out}\n`);
   }
   process.exit(result.exitCode);
+}
+
+function isRegularFile(filePath: string): boolean {
+  try {
+    return fs.statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
 }
 
 function formatHumanOutput(payload: unknown): string {

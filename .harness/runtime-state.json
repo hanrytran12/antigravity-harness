@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "2.0.0",
+  "updatedAt": "2026-12-01T13:47:05.882Z",
+  "activeRun": null,
+  "completedRuns": [
+    {
+      "runId": "run-20261201132812-1894dddf",
+      "featureId": "antigravity-runtime-adapter",
+      "outcome": "pass",
+      "iterations": 2,
+      "finishedAt": "2026-12-01T13:47:05.882Z"
+    }
+  ]
+}

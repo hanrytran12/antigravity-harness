@@ -4,10 +4,10 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: quality-gate-enforcement
-- Name: Trustworthy Quality Gate
+- ID: antigravity-runtime-adapter
+- Name: Antigravity Runtime Adapter
 - Status (pending/pending-review/pass/failed): pass
-- Active Role: generator (handoff complete)
+- Active Role: generator (handoff complete) (PASS; ready for handoff & commit)
 
 ## Iteration History
 
@@ -92,5 +92,23 @@
 - Issues: None (Blocking: 0; Avg 4.67/5, min score 4, Evidence 4; 3 minor non-blocking observations noted in report)
 - Fixes applied: Removed top-level `snapshotHash` from `quality-gate-enforcement` in `feature_list.json` (moved inside `evidence` so post-PASS `verify()` passes cleanly before migrating Features 3-10 to the full runtime-controlled lifecycle); added explicit `iteration` mismatch and missing `reportPath` assertions in `tests/quality-gate-security.test.ts`; hardened `resolveEvaluationRoot()` & `lstatOrNull()` in `src/shared/path-guard.ts` against in-repo `evaluations/` symlinks and dangling symlinks; forwarded `overrides.gitHead` in `tests/fixture-helper.ts`.
 
+### antigravity-runtime-adapter — Iteration 1
+- Started at: 2026-12-01T20:24:19+07:00
+- Generator finished at: 2026-12-01T20:28:13+07:00
+- Evaluator finished at: 2026-12-01T20:35:05+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-antigravity-runtime-adapter-iter-1.md](evaluations/evaluation-report-antigravity-runtime-adapter-iter-1.md) (record: `evaluations/evaluation-record-antigravity-runtime-adapter-iter-1.json`)
+- Issues: Avg 4.11/5 (Criterion 5 = 2/5 < 3, Evidence = 4/5; V2 gate transitioned phase -> `retrying`). 2 blocking issues: (1) `buildCheckerInputPacket()` (`src/adapters/capability-detector.ts` L58-97) omits `run.featureId === feature.id` check and `assertSafeRelativePath(..., "evaluations")` validation on `expectedRecordPath`/`expectedReportPath`; (2) `tests/antigravity-adapter.test.ts` L103 comment claims thrown-error coverage without any thrown/rejected executor test, and omits empty (0-byte)/escaping/partial output, invalid `timeoutMs`, missing `snapshotHash`/unsafe `planPath`/mismatched `featureId`, CLI `handoff` negative-path/payload, and mock-adapter -> `applyQualityGate()` tests. 4 non-blocking polish observations noted in report.
+- Fixes applied: Implemented `PlatformAdapter`, `detectAntigravityCapabilities()` (`programmatic` / `agent_assisted` / `manual_fresh_session`), unbiased `buildCheckerInputPacket()`, `AntigravityRuntimeAdapter` (timeout + AbortController, failure, missing output, fallback_required without self-eval), CLI `capabilities` & `handoff`, POSIX `ENOTDIR` fix in `path-guard.ts`, and 4 mock-executor unit tests (23/23 total PASS); migrated live workflow to v2 `RuntimeController` (`runId=run-20261201132812-1894dddf`).
+
+### antigravity-runtime-adapter — Iteration 2
+- Started at: 2026-12-01T20:37:25+07:00
+- Generator finished at: 2026-12-01T20:41:29+07:00
+- Evaluator finished at: 2026-12-01T20:46:10+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md](evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md) (record: `evaluations/evaluation-record-antigravity-runtime-adapter-iter-2.json`)
+- Issues: None (Blocking: 0; Avg 4.78/5, min score 4, Evidence 4; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 4 minor non-blocking observations noted in report)
+- Fixes applied: Fixed both Iteration 1 blocking issues + all 4 non-blocking polish observations (`run.featureId === feature.id`, `SAFE_FEATURE_ID_RE`, `assertSafeRelativePath` on `expectedRecordPath`/`expectedReportPath`, `workspaceIsolation` generic=`unknown` + `ANTIGRAVITY_WORKSPACE_ISOLATION`, single `finishedMs` + preserved `HarnessError.code`, `isRegularFile()` for `planPath`, and expanded 24/24 tests across 8 suites).
+
 ## Next Action
-- Awaiting: Generator — complete Step 9 handoff for `quality-gate-enforcement` (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, transient `evaluation-request.md` cleanup, final verification, clean commit), then start `antigravity-runtime-adapter`.
+- Awaiting: Generator — `antigravity-runtime-adapter` passed V2 Quality Gate (`Avg 4.78/5`, `runId=run-20261201132812-1894dddf`, `iter=2`); update `progress.md`, `session-handoff.md`, `clean-state-checklist.md`, remove transient `evaluation-request.md`, re-verify, and commit cleanly before moving to `runtime-recovery`.

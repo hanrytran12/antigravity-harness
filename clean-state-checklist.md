@@ -12,7 +12,7 @@
 ## Architecture
 - [x] Layer boundaries defined in `docs/ARCHITECTURE.md` are respected
 - [x] No forbidden cross-layer or circular imports were introduced
-- [x] Changes stay strictly scoped to the single active feature (`quality-gate-enforcement`)
+- [x] Changes stay strictly scoped to the single active feature (`antigravity-runtime-adapter`)
 
 ## Runtime
 - [x] Application starts cleanly without uncaught errors or warnings *(N/A — generic harness template)*
@@ -49,7 +49,7 @@
 
 ## Scripts
 - [x] `bash init.sh` runs and exits 0 (`Passed: 27 | Failed: 0 | Skipped: 0`)
-- [x] `npm test` runs and exits 0 (`Passed: 19 | Failed: 0`)
+- [x] `npm test` runs and exits 0 (`Passed: 24 | Failed: 0`)
 - [x] `bash tools/test-init.sh` runs and exits 0 (`Passed: 16 | Failed: 0`)
 - [x] `bash tools/audit-harness.sh .` runs and exits 0 (`Passed: 35 | Failed: 0`)
 - [x] `bash tools/test-audit-harness.sh` runs and exits 0 (`Passed: 17 | Failed: 0`)

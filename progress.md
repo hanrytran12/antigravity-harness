@@ -92,3 +92,8 @@
 - **Delivered**: Machine-readable `EvaluationRecord` schema (`2.0.0`), byte-length-framed `computeSourceSnapshot()` SHA-256 hashing, strict `evaluations/` path & symlink/dangling-symlink containment (`path-guard.ts`), `evaluateQualityGate()` / `applyQualityGateVerdict()` / `writeEvaluationRecordExclusive()` / `writeEvaluationReportExclusive()`, multi-iteration retry advancement & escalation, strengthened `state-verifier.ts`, CLI `snapshot` & `gate`, and 19 tests across 6 suites.
 - **Loop**: Iter 1 FAIL (`3.56/5`, 5 adversarial defects) -> Iter 2 FAIL (`4.00/5`, top-level `snapshotHash` post-PASS compatibility + 2 missing test assertions) -> Iter 3 **PASS** (`4.67/5`, all blocking + non-blocking resolved).
 - **Next**: Feature 3 (`antigravity-runtime-adapter`).
+
+## Feature 3 (`antigravity-runtime-adapter`) - 2026-12-01
+- **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 2 Avg `4.78 / 5.00`, live V2 `harness gate` PASS, report `evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md` & record `evaluation-record-antigravity-runtime-adapter-iter-2.json`).
+- **Delivered**: `PlatformAdapter`, honest `detectAntigravityCapabilities()` (`programmatic`/`agent_assisted`/`manual_fresh_session`), sanitized `buildCheckerInputPacket()` (with `run.featureId === feature.id`, `SAFE_FEATURE_ID_RE`, path containment), `AntigravityRuntimeAdapter` (timeout + `AbortController`, thrown/failed/missing-output/fallback handling without self-eval), CLI `capabilities` & `handoff`, and 24/24 unit tests across 8 suites.
+- **Next**: Feature 4 (`runtime-recovery`).
