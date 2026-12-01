@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "runtime-recovery",
+  "runId": "run-20261201134947-f5af850d",
+  "iteration": 2,
+  "iterationId": "runtime-recovery-iter-2",
+  "evaluatedAt": "2026-12-01T14:23:03.227Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "PASS",
+  "snapshotHash": "sha256:a364bd89bf163880c2f6b8e64d48565aba8b7c40d776a64b1acd18d106e47c99",
+  "gitHead": "2a305e97208a02bab3c1bf1ee65eb294cf1c2616",
+  "reportPath": "evaluations/evaluation-report-runtime-recovery-iter-2.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 5,
+    "documentationQuality": 5,
+    "stateManagement": 4,
+    "verificationMechanisms": 5,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 5
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 35 | suites 11 | pass 35 | fail 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: runtime-recovery, activePhase: awaiting_review, pending: 6, pending-review: 1, failed: 0, pass: 6"
+    },
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:a364bd89bf163880c2f6b8e64d48565aba8b7c40d776a64b1acd18d106e47c99 (60 files, gitHead 2a305e97208a02bab3c1bf1ee65eb294cf1c2616)"
+    },
+    {
+      "command": "node dist/src/cli/index.js recover --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "action: invoke_checker, expectedRecordPath: evaluations/evaluation-record-runtime-recovery-iter-2.json, recoveredStaleLock: false, duplicateVerdictPrevented: false"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 0"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 16 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 17 | Failed: 0"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [],
+    "nonBlocking": [
+      "reconcileTornPass() in src/runtime/recovery-reconciler.ts L59-74 could also check feature.snapshotHash === outcome.record.snapshotHash (and reconcileTornFail() could check feature.evidencePath) to catch tampered catalog fields earlier during recover rather than deferring to verify().",
+      "Tight <200-line headroom in src/runtime/recovery-resume.ts (195 lines), src/runtime/run-helpers.ts (193 lines), and src/runtime/state-verifier.ts (190 lines) — consider decomposing before adding new features.",
+      "Minor semantic asymmetry between maxSelfVerifyRetries (nextAttempts >= maxSelfVerifyRetries in recovery-coordinator.ts L69) and maxInfraRetries (nextAttempts > maxInfraRetries in L120, recording attempt N+1 with maxAttempts N on exhaustion); both are internally consistent and tested.",
+      "clean-state-checklist.md still references antigravity-runtime-adapter and 24 tests (to be updated during Step 9 handoff after PASS)."
+    ]
+  }
+}

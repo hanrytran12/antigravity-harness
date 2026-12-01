@@ -97,3 +97,8 @@
 - **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 2 Avg `4.78 / 5.00`, live V2 `harness gate` PASS, report `evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md` & record `evaluation-record-antigravity-runtime-adapter-iter-2.json`).
 - **Delivered**: `PlatformAdapter`, honest `detectAntigravityCapabilities()` (`programmatic`/`agent_assisted`/`manual_fresh_session`), sanitized `buildCheckerInputPacket()` (with `run.featureId === feature.id`, `SAFE_FEATURE_ID_RE`, path containment), `AntigravityRuntimeAdapter` (timeout + `AbortController`, thrown/failed/missing-output/fallback handling without self-eval), CLI `capabilities` & `handoff`, and 24/24 unit tests across 8 suites.
 - **Next**: Feature 4 (`runtime-recovery`).
+
+## Feature 4 (`runtime-recovery`) - 2026-12-01
+- **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 2 Avg `4.78 / 5.00`, live V2 `harness gate` PASS, report `evaluations/evaluation-report-runtime-recovery-iter-2.md` & record `evaluation-record-runtime-recovery-iter-2.json`).
+- **Delivered**: `RecoveryCoordinator`, `recoverRunTransaction()`, `recovery-reconciler.ts` (torn PASS/FAIL/submit reconciliation), `runBoundedReviewCycle()`, validated configurable retry budgets (`maxIterations`, `maxSelfVerifyRetries`, `maxInfraRetries`), `pre_submit`/`pre_checker`/`post_checker`/`post_gate`/`recovery` checkpoints, duplicate-verdict prevention (`appliedVerdictKeys`), `recovering` phase lock + fail-closed repeat recovery, path/symlink containment, decomposed CLI (`src/cli/commands.ts` + `harness recover`), and 35/35 unit tests across 11 suites.
+- **Next**: Feature 5 (`safe-bootstrap`).

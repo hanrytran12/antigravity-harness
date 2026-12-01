@@ -454,13 +454,91 @@
         "Crash before Checker invocation and crash after Checker completion recover deterministically",
         "Exhausted budgets escalate to human and block further automatic retries"
       ],
-      "status": "pending",
-      "evidencePath": null,
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-runtime-recovery-iter-2.md",
+      "evidence": {
+        "iteration": 2,
+        "runId": "run-20261201134947-f5af850d",
+        "snapshotHash": "sha256:a364bd89bf163880c2f6b8e64d48565aba8b7c40d776a64b1acd18d106e47c99",
+        "files": [
+          "plans/runtime-recovery.md",
+          "src/domain/types.ts",
+          "src/domain/transitions.ts",
+          "src/runtime/run-helpers.ts",
+          "src/runtime/state-machine.ts",
+          "src/runtime/state-store.ts",
+          "src/runtime/state-verifier.ts",
+          "src/runtime/gate-applier.ts",
+          "src/runtime/recovery-reconciler.ts",
+          "src/runtime/recovery-resume.ts",
+          "src/runtime/recovery-coordinator.ts",
+          "src/runtime/review-orchestrator.ts",
+          "src/cli/commands.ts",
+          "src/cli/index.ts",
+          "tests/runtime-recovery.test.ts",
+          "tests/runtime-recovery-edge.test.ts",
+          "tests/review-orchestrator.test.ts"
+        ],
+        "iteration2Fixes": [
+          "Reconciled torn PASS, torn FAIL, and torn submit transactions in src/runtime/recovery-reconciler.ts + recovery-resume.ts and updated verifyActiveRunConsistency() to flag active runs on pass features and torn submits",
+          "Made repeated recoverAndResume() calls after artifact_invalid fail closed (preserving lastErrorCode/lastErrorMessage, exitCode 1) and added recovering to MAKER_LOCKED_SOURCES",
+          "Persisted pre_submit checkpoint in buildSubmittedRun() and added validated configurable RetryBudgetOptions (maxIterations, maxSelfVerifyRetries, maxInfraRetries >= 1) in startFeature() and CLI start flags",
+          "Enforced resolveEvaluationRoot(), SAFE_FEATURE_ID_RE, and assertSafeRelativePath() before probing in recoverRunTransaction(), failing closed with ERR_PATH_CONTAINMENT on evaluations/ symlinks, dangling record symlinks, and traversal featureIds",
+          "Aligned maxInfraRetries semantics (N retries = N+1 total attempts), validated retryBudgets & optional arrays in isValidRuntimeState(), decoupled review-orchestrator from antigravity-adapter.ts + forwarded lockOptions, persisted recovery/post_gate checkpoints, and expanded tests to 35/35 across 11 suites"
+        ],
+        "tests": {
+          "suites": [
+            "RuntimeRecoveryCoordinator (4 tests in tests/runtime-recovery.test.ts)",
+            "RuntimeRecoveryEdgeAndSecurity (3 tests in tests/runtime-recovery-edge.test.ts)",
+            "BoundedReviewOrchestrator (4 tests in tests/review-orchestrator.test.ts)"
+          ]
+        },
+        "commands": [
+          {
+            "command": "npm run check",
+            "exitCode": 0,
+            "summary": "tsc --noEmit passed"
+          },
+          {
+            "command": "npm test",
+            "exitCode": 0,
+            "summary": "35/35 PASS across 11 suites"
+          },
+          {
+            "command": "node dist/src/cli/index.js verify --json",
+            "exitCode": 0,
+            "summary": "valid=true, issues=[], activeFeatureId=runtime-recovery, activePhase=awaiting_review, pending=6, pending-review=1, failed=0, pass=6"
+          },
+          {
+            "command": "node dist/src/cli/index.js snapshot --json",
+            "exitCode": 0,
+            "summary": "sha256:a364bd89bf163880c2f6b8e64d48565aba8b7c40d776a64b1acd18d106e47c99 (60 files)"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 27 | Failed: 0 | Skipped: 0"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 35 | Failed: 0"
+          },
+          {
+            "command": "bash tools/test-audit-harness.sh && bash tools/test-init.sh",
+            "exitCode": 0,
+            "summary": "17/0 & 16/0 PASS"
+          }
+        ]
+      },
+      "testedAt": "2026-12-01T14:16:08.367Z",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-01T14:23:03.227Z",
+      "loopIterations": 2,
+      "lastRunId": "run-20261201134947-f5af850d",
+      "snapshotHash": "sha256:a364bd89bf163880c2f6b8e64d48565aba8b7c40d776a64b1acd18d106e47c99",
+      "evaluationRecordPath": "evaluations/evaluation-record-runtime-recovery-iter-2.json",
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 3.78/5, Criteria 4 & 5 = 2/5, Evidence = 4/5; V2 gate -> status=failed, phase=retrying; 5 blocking issues). Iteration 2 PASS (Avg 4.78/5, min 4/5, Evidence 5/5; V2 gate authorized -> status=pass, phase=completed, record=evaluations/evaluation-record-runtime-recovery-iter-2.json): All 5 Iter 1 blocking issues and all 4 technical non-blocking observations resolved and independently verified via npm check/build/test (35/35 across 11 suites), CLI verify (valid=true pre- and post-PASS), snapshot (sha256:a364bd89bf163880c2f6b8e64d48565aba8b7c40d776a64b1acd18d106e47c99, 60 files), recover (invoke_checker pre-gate), init.sh (27/0/0), audit-harness.sh (35/0), test-init.sh (16/0), test-audit-harness.sh (17/0), static hygiene (83 files, all 36 TS files <200 lines max 195, 0 CRLF, zero cycles, clean layers), and 12/12 independent adversarial probes (torn PASS/FAIL/submit + verify(), repeat recover fail-closed + Maker recovering lock, pre_submit checkpoint + validated configurable budgets & CLI flags, evaluations/ & dangling symlinks + traversal featureId, mid-retry resume + lockOptions, corrupt schema validation, Iter 1 FAIL -> Iter 2 torn submit -> Iter 2 PASS). 4 minor non-blocking observations noted in evaluations/evaluation-report-runtime-recovery-iter-2.md."
     },
     {
       "id": "safe-bootstrap",

@@ -162,6 +162,25 @@ function verifyActiveRunConsistency(
     issues.push({ code: "ERR_STATE_INCONSISTENT", message: `Active run references unknown feature '${active.featureId}'` });
     return;
   }
+  if (feat.status === "pass" && active.phase !== "idle" && active.phase !== "completed") {
+    issues.push({
+      code: "ERR_STATE_INCONSISTENT",
+      message: `Active run '${active.runId}' (phase '${active.phase}') references feature '${feat.id}' which is already 'pass'`
+    });
+    return;
+  }
+  if (
+    (active.phase === "planning" ||
+      active.phase === "implementing" ||
+      active.phase === "self_verifying" ||
+      active.phase === "checkpointed") &&
+    feat.status === "pending-review"
+  ) {
+    issues.push({
+      code: "ERR_STATE_INCONSISTENT",
+      message: `Active run is in pre-review phase '${active.phase}' while feature '${feat.id}' is already 'pending-review'`
+    });
+  }
   if ((active.phase === "awaiting_review" || active.phase === "under_review") && feat.status !== "pending-review") {
     issues.push({
       code: "ERR_STATE_INCONSISTENT",

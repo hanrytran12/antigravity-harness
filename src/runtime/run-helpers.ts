@@ -1,8 +1,11 @@
 import type {
   ActiveRunState,
   ActorRole,
+  CheckpointRecord,
   ExecutionPhase,
   FeatureRecord,
+  RetryBudgetOptions,
+  RetryBudgetState,
   RuntimeState
 } from "../domain/types.js";
 import { generateId } from "../shared/atomic-fs.js";
@@ -61,11 +64,30 @@ export function requireActiveRun(state: RuntimeState): ActiveRunState {
   return state.activeRun;
 }
 
+export function resolveRetryBudgets(budgets: number | RetryBudgetOptions = 3): RetryBudgetState {
+  const opts: RetryBudgetOptions = typeof budgets === "number" ? { maxIterations: budgets } : budgets;
+  const maxIterations = assertPositiveInt("maxIterations", opts.maxIterations ?? 3);
+  const maxSelfVerifyRetries = assertPositiveInt("maxSelfVerifyRetries", opts.maxSelfVerifyRetries ?? 3);
+  const maxInfraRetries = assertPositiveInt("maxInfraRetries", opts.maxInfraRetries ?? 2);
+  return { maxIterations, maxSelfVerifyRetries, maxInfraRetries, selfVerifyAttempts: 0, infraAttempts: 0 };
+}
+
+function assertPositiveInt(name: string, value: number): number {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new HarnessError("ERR_SCHEMA_INVALID", `Retry budget '${name}' must be an integer >= 1, got ${String(value)}`, {
+      field: name,
+      value
+    });
+  }
+  return value;
+}
+
 export function createInitialRun(
   feature: FeatureRecord,
   nowIso: string,
-  maxIterations: number
+  budgets: number | RetryBudgetOptions = 3
 ): ActiveRunState {
+  const retryBudgets = resolveRetryBudgets(budgets);
   const iteration = (Number.isInteger(feature.loopIterations) ? feature.loopIterations : 0) + 1;
   return {
     runId: generateId("run"),
@@ -77,13 +99,7 @@ export function createInitialRun(
     startedAt: nowIso,
     updatedAt: nowIso,
     snapshotHash: null,
-    retryBudgets: {
-      maxIterations,
-      maxSelfVerifyRetries: 3,
-      maxInfraRetries: 2,
-      selfVerifyAttempts: 0,
-      infraAttempts: 0
-    },
+    retryBudgets,
     history: [
       { timestamp: nowIso, from: "idle", to: "bootstrap", actor: "runtime", reason: "start feature", iteration },
       { timestamp: nowIso, from: "bootstrap", to: "planning", actor: "runtime", reason: "bootstrap ready", iteration }
@@ -130,12 +146,22 @@ export function buildSubmittedRun(
     reason: "submitted for independent review",
     iteration: active.iteration
   });
+  const preSubmitCheckpoint: CheckpointRecord = {
+    checkpointId: generateId("chk"),
+    stage: "pre_submit",
+    phase: "checkpointed",
+    iteration: active.iteration,
+    snapshotHash,
+    timestamp: nowIso,
+    note: "pre-review submission checkpoint"
+  };
   return {
     ...active,
     phase: "awaiting_review",
     ownerRole: "evaluator",
     updatedAt: nowIso,
     snapshotHash,
+    checkpoints: [...(active.checkpoints ?? []), preSubmitCheckpoint],
     history
   };
 }

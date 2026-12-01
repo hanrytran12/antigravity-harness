@@ -2,7 +2,8 @@ import {
   assertLegalFeatureStatusTransition,
   assertLegalPhaseTransition
 } from "../domain/transitions.js";
-import type { ActiveRunState, FeatureCatalog, RuntimeState } from "../domain/types.js";
+import type { ActiveRunState, CheckpointRecord, FeatureCatalog, RuntimeState } from "../domain/types.js";
+import { generateId } from "../shared/atomic-fs.js";
 import { HarnessError } from "../shared/errors.js";
 import { assertSafeRelativePath } from "../shared/path-guard.js";
 import { evaluateQualityGate, type QualityGateOutcome } from "./quality-gate.js";
@@ -13,6 +14,11 @@ export interface ApplyGateResult {
   readonly outcome: QualityGateOutcome;
   readonly featureStatus: "pass" | "failed";
   readonly finalPhase: "completed" | "retrying" | "escalated";
+  readonly verdictKey: string;
+}
+
+export function buildVerdictKey(runId: string, iterationId: string, recordPath: string): string {
+  return `${runId}:${iterationId}:${recordPath}`;
 }
 
 export function applyQualityGateVerdict(
@@ -40,6 +46,14 @@ export function applyQualityGateVerdict(
     );
   }
 
+  const cleanRecordPath = assertSafeRelativePath(recordRelativePath, "evaluations");
+  const verdictKey = buildVerdictKey(active.runId, active.iterationId, cleanRecordPath);
+  if ((active.appliedVerdictKeys ?? []).includes(verdictKey)) {
+    throw new HarnessError("ERR_STATE_INCONSISTENT", `Duplicate evaluation verdict rejected: ${verdictKey}`, {
+      verdictKey
+    });
+  }
+
   let cursor = active;
   if (cursor.phase === "awaiting_review") {
     assertLegalPhaseTransition(cursor.phase, "under_review", "evaluator");
@@ -48,7 +62,6 @@ export function applyQualityGateVerdict(
   assertLegalPhaseTransition(cursor.phase, "quality_gate", "evaluator");
   cursor = buildTransitionedRun(cursor, "quality_gate", "evaluator", "evaluating report against quality gate", nowIso);
 
-  const cleanRecordPath = assertSafeRelativePath(recordRelativePath, "evaluations");
   const outcome = evaluateQualityGate(repoRoot, cleanRecordPath, {
     featureId: active.featureId,
     runId: active.runId,
@@ -71,6 +84,15 @@ export function applyQualityGateVerdict(
     feature.evaluationRecordPath = cleanRecordPath;
     feature.snapshotHash = outcome.record.snapshotHash;
 
+    const postGateCheckpoint: CheckpointRecord = {
+      checkpointId: generateId("chk"),
+      stage: "post_gate",
+      phase: "completed",
+      iteration: active.iteration,
+      snapshotHash: outcome.record.snapshotHash,
+      timestamp: nowIso,
+      note: "quality gate authorized PASS"
+    };
     saveFeatureCatalog(repoRoot, catalog);
     saveRuntimeState(repoRoot, {
       ...state,
@@ -83,29 +105,54 @@ export function applyQualityGateVerdict(
           featureId: active.featureId,
           outcome: "pass",
           iterations: active.iteration,
-          finishedAt: nowIso
+          finishedAt: nowIso,
+          verdictKey,
+          postGateCheckpoint
         }
       ]
     });
-    return { outcome, featureStatus: "pass", finalPhase: "completed" };
+    return { outcome, featureStatus: "pass", finalPhase: "completed", verdictKey };
   }
 
   assertLegalFeatureStatusTransition(feature.status, "failed", "evaluator");
   const exhausted = active.iteration >= active.retryBudgets.maxIterations;
   const targetPhase: "retrying" | "escalated" = exhausted ? "escalated" : "retrying";
-  cursor = buildTransitionedRun(
-    cursor,
-    targetPhase,
-    "runtime",
-    exhausted ? "FAIL verdict exhausted retry budget; escalating" : "FAIL verdict; entering bounded retry",
-    nowIso
-  );
+  const reason = exhausted ? "FAIL verdict exhausted maxIterations budget; escalating" : "FAIL verdict; entering bounded retry";
+  cursor = buildTransitionedRun(cursor, targetPhase, "runtime", reason, nowIso);
+
+  const checkpoint: CheckpointRecord = {
+    checkpointId: generateId("chk"),
+    stage: "post_gate",
+    phase: targetPhase,
+    iteration: active.iteration,
+    snapshotHash: active.snapshotHash,
+    timestamp: nowIso,
+    note: reason
+  };
+  const updatedRun: ActiveRunState = {
+    ...cursor,
+    checkpoints: [...(active.checkpoints ?? []), checkpoint],
+    appliedVerdictKeys: [...(active.appliedVerdictKeys ?? []), verdictKey],
+    escalationReason: exhausted ? reason : active.escalationReason ?? null,
+    retryHistory: [
+      ...(active.retryHistory ?? []),
+      {
+        timestamp: nowIso,
+        category: "implementation",
+        kind: "evaluator_fail",
+        attempt: active.iteration,
+        maxAttempts: active.retryBudgets.maxIterations,
+        iteration: active.iteration,
+        reason: outcome.reasons.join("; ") || "Evaluator FAIL"
+      }
+    ]
+  };
 
   feature.status = "failed";
   feature.evidencePath = cleanReportPath;
   feature.evaluationRecordPath = cleanRecordPath;
 
   saveFeatureCatalog(repoRoot, catalog);
-  saveRuntimeState(repoRoot, { ...state, updatedAt: nowIso, activeRun: cursor });
-  return { outcome, featureStatus: "failed", finalPhase: targetPhase };
+  saveRuntimeState(repoRoot, { ...state, updatedAt: nowIso, activeRun: updatedRun });
+  return { outcome, featureStatus: "failed", finalPhase: targetPhase, verdictKey };
 }

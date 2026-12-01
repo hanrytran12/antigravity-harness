@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "updatedAt": "2026-12-01T13:47:05.882Z",
+  "updatedAt": "2026-12-01T14:23:59.899Z",
   "activeRun": null,
   "completedRuns": [
     {
@@ -9,6 +9,23 @@
       "outcome": "pass",
       "iterations": 2,
       "finishedAt": "2026-12-01T13:47:05.882Z"
+    },
+    {
+      "runId": "run-20261201134947-f5af850d",
+      "featureId": "runtime-recovery",
+      "outcome": "pass",
+      "iterations": 2,
+      "finishedAt": "2026-12-01T14:23:59.899Z",
+      "verdictKey": "run-20261201134947-f5af850d:runtime-recovery-iter-2:evaluations/evaluation-record-runtime-recovery-iter-2.json",
+      "postGateCheckpoint": {
+        "checkpointId": "chk-20261201142359-50d78ec8",
+        "stage": "post_gate",
+        "phase": "completed",
+        "iteration": 2,
+        "snapshotHash": "sha256:a364bd89bf163880c2f6b8e64d48565aba8b7c40d776a64b1acd18d106e47c99",
+        "timestamp": "2026-12-01T14:23:59.899Z",
+        "note": "quality gate authorized PASS"
+      }
     }
   ]
 }

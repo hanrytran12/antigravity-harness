@@ -4,10 +4,10 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: antigravity-runtime-adapter
-- Name: Antigravity Runtime Adapter
+- ID: runtime-recovery
+- Name: Retry, Recovery & Resume
 - Status (pending/pending-review/pass/failed): pass
-- Active Role: generator (handoff complete) (PASS; ready for handoff & commit)
+- Active Role: generator (Iteration 2 PASS via V2 gate; ready for Step 9 handoff & commit)
 
 ## Iteration History
 
@@ -110,5 +110,23 @@
 - Issues: None (Blocking: 0; Avg 4.78/5, min score 4, Evidence 4; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 4 minor non-blocking observations noted in report)
 - Fixes applied: Fixed both Iteration 1 blocking issues + all 4 non-blocking polish observations (`run.featureId === feature.id`, `SAFE_FEATURE_ID_RE`, `assertSafeRelativePath` on `expectedRecordPath`/`expectedReportPath`, `workspaceIsolation` generic=`unknown` + `ANTIGRAVITY_WORKSPACE_ISOLATION`, single `finishedMs` + preserved `HarnessError.code`, `isRegularFile()` for `planPath`, and expanded 24/24 tests across 8 suites).
 
+### runtime-recovery — Iteration 1
+- Started at: 2026-12-01T20:49:47+07:00
+- Generator finished at: 2026-12-01T20:57:30+07:00
+- Evaluator finished at: 2026-12-01T21:04:12+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-runtime-recovery-iter-1.md](evaluations/evaluation-report-runtime-recovery-iter-1.md) (record: `evaluations/evaluation-record-runtime-recovery-iter-1.json`)
+- Issues: Avg 3.78/5 (Criteria 4 & 5 = 2/5, Evidence = 4/5; V2 gate transitioned phase -> `retrying`). 5 blocking issues: (1) torn PASS/FAIL/submit writes between `feature_list.json` and `.harness/runtime-state.json` fail recovery with `ERR_ILLEGAL_TRANSITION` and wedge state (`verifyActiveRunConsistency` also misses active run on `pass` feature); (2) repeat `recoverAndResume()` after `artifact_invalid` silently returns `continue_phase` (`exitCode: 0`) and `recovering` lacks `MAKER_LOCKED_SOURCES` guard; (3) missing `pre_submit` checkpoint persistence and hardcoded/unvalidated `maxSelfVerifyRetries`/`maxInfraRetries`/`maxIterations` budgets; (4) `recovery-resume.ts` skips `resolveEvaluationRoot()` and `assertSafeRelativePath()` before probing (`evaluations/` symlink or traversal `featureId` returns `invoke_checker` exit 0); (5) thin tests miss `appliedVerdictKeys`/duplicate-verdict, torn writes, post-FAIL/stale-lock/repeat-invalid/symlink recovery, budgets, `pre_submit`, and orchestrator `FAIL`/`ok:false`/`missing_output`/`escalated` paths. 5 non-blocking observations noted in report.
+- Fixes applied: Added `RecoveryCoordinator`, `recoverRunTransaction()`, `runBoundedReviewCycle()`, duplicate-verdict prevention (`appliedVerdictKeys`) + `post_gate` checkpoint in `gate-applier.ts`, decomposed CLI (`src/cli/commands.ts` + `harness recover`), and 7 new tests (31/31 PASS).
+
+### runtime-recovery — Iteration 2
+- Started at: 2026-12-01T21:07:25+07:00
+- Generator finished at: 2026-12-01T21:16:08+07:00
+- Evaluator finished at: 2026-12-01T21:24:00+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-runtime-recovery-iter-2.md](evaluations/evaluation-report-runtime-recovery-iter-2.md) (record: `evaluations/evaluation-record-runtime-recovery-iter-2.json`)
+- Issues: None (Blocking: 0; Avg 4.78/5, min score 4, Evidence 5; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 4 minor non-blocking observations noted in report)
+- Fixes applied: Resolved all 5 Iteration 1 blocking issues + all 4 technical non-blocking observations (torn PASS/FAIL/submit reconciler + `verifyActiveRunConsistency`, fail-closed repeat `recover` + `MAKER_LOCKED_SOURCES` `recovering` guard, `pre_submit` checkpoint + validated configurable budgets/CLI flags, `resolveEvaluationRoot`/`SAFE_FEATURE_ID_RE`/`assertSafeRelativePath` containment in `recoverRunTransaction`, aligned `maxInfraRetries` semantics, `isValidRuntimeState` validation, decoupled orchestrator + `lockOptions`, `recovery`/`post_gate` checkpoints, and 35/35 tests across 11 suites).
+
 ## Next Action
-- Awaiting: Generator — `antigravity-runtime-adapter` passed V2 Quality Gate (`Avg 4.78/5`, `runId=run-20261201132812-1894dddf`, `iter=2`); update `progress.md`, `session-handoff.md`, `clean-state-checklist.md`, remove transient `evaluation-request.md`, re-verify, and commit cleanly before moving to `runtime-recovery`.
+- Ready for next pending feature (`safe-bootstrap`) via `harness start safe-bootstrap` (`runtime-recovery` PASS & committed cleanly).

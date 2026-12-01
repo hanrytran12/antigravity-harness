@@ -114,17 +114,58 @@ function isValidRuntimeState(value: unknown): value is RuntimeState {
     return false;
   }
   const r = v.activeRun as Record<string, unknown>;
+  if (
+    typeof r.runId !== "string" ||
+    typeof r.featureId !== "string" ||
+    typeof r.iteration !== "number" ||
+    !Number.isInteger(r.iteration) ||
+    r.iteration < 1 ||
+    typeof r.iterationId !== "string" ||
+    typeof r.ownerRole !== "string" ||
+    !isActorRole(r.ownerRole) ||
+    typeof r.phase !== "string" ||
+    !isExecutionPhase(r.phase) ||
+    !Array.isArray(r.history)
+  ) {
+    return false;
+  }
+  return isValidRetryBudgets(r.retryBudgets) && isValidOptionalRunFields(r);
+}
+
+function isValidRetryBudgets(value: unknown): boolean {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const b = value as Record<string, unknown>;
+  const posInt = (x: unknown): boolean => typeof x === "number" && Number.isInteger(x) && x >= 1;
+  const nonNegInt = (x: unknown): boolean => typeof x === "number" && Number.isInteger(x) && x >= 0;
   return (
-    typeof r.runId === "string" &&
-    typeof r.featureId === "string" &&
-    typeof r.iteration === "number" &&
-    Number.isInteger(r.iteration) &&
-    r.iteration >= 1 &&
-    typeof r.iterationId === "string" &&
-    typeof r.ownerRole === "string" &&
-    isActorRole(r.ownerRole) &&
-    typeof r.phase === "string" &&
-    isExecutionPhase(r.phase) &&
-    Array.isArray(r.history)
+    posInt(b.maxIterations) &&
+    posInt(b.maxSelfVerifyRetries) &&
+    posInt(b.maxInfraRetries) &&
+    nonNegInt(b.selfVerifyAttempts) &&
+    nonNegInt(b.infraAttempts)
   );
+}
+
+function isValidOptionalRunFields(r: Record<string, unknown>): boolean {
+  if (r.checkpoints !== undefined) {
+    if (!Array.isArray(r.checkpoints) || !r.checkpoints.every((c) => Boolean(c) && typeof c === "object")) {
+      return false;
+    }
+  }
+  if (r.retryHistory !== undefined) {
+    if (!Array.isArray(r.retryHistory) || !r.retryHistory.every((e) => Boolean(e) && typeof e === "object")) {
+      return false;
+    }
+  }
+  if (r.appliedVerdictKeys !== undefined) {
+    if (!Array.isArray(r.appliedVerdictKeys) || !r.appliedVerdictKeys.every((k) => typeof k === "string")) {
+      return false;
+    }
+  }
+  if (r.escalationReason !== undefined && r.escalationReason !== null && typeof r.escalationReason !== "string") {
+    return false;
+  }
+  return true;
 }

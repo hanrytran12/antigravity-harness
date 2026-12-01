@@ -68,6 +68,7 @@ const MAKER_LOCKED_SOURCES: ReadonlySet<ExecutionPhase> = new Set([
   "awaiting_review",
   "under_review",
   "quality_gate",
+  "recovering",
   "final_verifying",
   "completed",
   "escalated"

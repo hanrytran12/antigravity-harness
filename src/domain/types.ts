@@ -20,6 +20,30 @@ export type ExecutionPhase =
 
 export type ActorRole = "maker" | "evaluator" | "runtime" | "human";
 
+export type FailureCategory = "implementation" | "infrastructure";
+
+export type CheckpointStage = "pre_submit" | "pre_checker" | "post_checker" | "post_gate" | "recovery";
+
+export interface CheckpointRecord {
+  readonly checkpointId: string;
+  readonly stage: CheckpointStage;
+  readonly phase: ExecutionPhase;
+  readonly iteration: number;
+  readonly snapshotHash: string | null;
+  readonly timestamp: string;
+  readonly note: string;
+}
+
+export interface RetryAttemptRecord {
+  readonly timestamp: string;
+  readonly category: FailureCategory;
+  readonly kind: string;
+  readonly attempt: number;
+  readonly maxAttempts: number;
+  readonly iteration: number;
+  readonly reason: string;
+}
+
 export interface FeatureRecord {
   id: string;
   name: string;
@@ -59,6 +83,12 @@ export interface TransitionRecord {
   readonly iteration: number;
 }
 
+export interface RetryBudgetOptions {
+  readonly maxIterations?: number;
+  readonly maxSelfVerifyRetries?: number;
+  readonly maxInfraRetries?: number;
+}
+
 export interface RetryBudgetState {
   readonly maxIterations: number;
   readonly maxSelfVerifyRetries: number;
@@ -79,6 +109,10 @@ export interface ActiveRunState {
   readonly snapshotHash: string | null;
   readonly retryBudgets: RetryBudgetState;
   readonly history: TransitionRecord[];
+  readonly checkpoints?: CheckpointRecord[];
+  readonly retryHistory?: RetryAttemptRecord[];
+  readonly appliedVerdictKeys?: string[];
+  readonly escalationReason?: string | null;
   readonly lastErrorCode: string | null;
   readonly lastErrorMessage: string | null;
 }
@@ -93,6 +127,8 @@ export interface RuntimeState {
     readonly outcome: "pass" | "escalated" | "aborted";
     readonly iterations: number;
     readonly finishedAt: string;
+    readonly verdictKey?: string;
+    readonly postGateCheckpoint?: CheckpointRecord;
   }>;
 }
 

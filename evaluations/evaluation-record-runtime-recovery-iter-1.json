@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "runtime-recovery",
+  "runId": "run-20261201134947-f5af850d",
+  "iteration": 1,
+  "iterationId": "runtime-recovery-iter-1",
+  "evaluatedAt": "2026-12-01T14:04:12.729Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "FAIL",
+  "snapshotHash": "sha256:00b325e20866c03bf2d5b6473050bf3cbdd46566683d36654053c8e083f577fd",
+  "gitHead": "2a305e97208a02bab3c1bf1ee65eb294cf1c2616",
+  "reportPath": "evaluations/evaluation-report-runtime-recovery-iter-1.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 3,
+    "documentationQuality": 4,
+    "stateManagement": 2,
+    "verificationMechanisms": 2,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 4
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 31 | suites 10 | pass 31 | fail 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: runtime-recovery, activePhase: awaiting_review, pending: 6, pending-review: 1, failed: 0, pass: 6"
+    },
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:00b325e20866c03bf2d5b6473050bf3cbdd46566683d36654053c8e083f577fd (58 files, gitHead 2a305e97208a02bab3c1bf1ee65eb294cf1c2616)"
+    },
+    {
+      "command": "node dist/src/cli/index.js recover --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "action: invoke_checker, expectedRecordPath: evaluations/evaluation-record-runtime-recovery-iter-1.json, recoveredStaleLock: false"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 0"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 16 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 17 | Failed: 0"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [
+      "Torn multi-file transactions (feature_list.json updated before crash prior to saving .harness/runtime-state.json) on PASS, FAIL, or submitForReview fail recovery with ERR_ILLEGAL_TRANSITION (pass->pass, failed->failed, pending-review->pending-review) and wedge runs in recovering; verifyActiveRunConsistency() also fails to flag activeRun referencing an already-passed feature.",
+      "Non-idempotent repeat recoverAndResume() after artifact_invalid: 2nd call falls through src/runtime/recovery-resume.ts L92 (no recovering branch) and silently returns action='continue_phase', errorCode=null, CLI exitCode=0; recovering is also missing from MAKER_LOCKED_SOURCES while feature.status stays pending-review.",
+      "Missing pre_submit checkpoint persistence in submitForReview()/buildSubmittedRun() (Plan AC #3) and hardcoded/unvalidated retry budgets in src/runtime/run-helpers.ts L82-83 & src/runtime/state-machine.ts L89 (maxSelfVerifyRetries/maxInfraRetries not configurable; maxIterations=0 accepted; Plan AC #1).",
+      "Path and symlink containment gaps in src/runtime/recovery-resume.ts L41 & L70-74: neither resolveEvaluationRoot() nor assertSafeRelativePath(..., 'evaluations') is enforced before probing, allowing an evaluations/ symlink to an empty external dir or crafted traversal active.featureId to return invoke_checker (exit 0).",
+      "Insufficient test coverage in tests/runtime-recovery.test.ts and tests/review-orchestrator.test.ts: appliedVerdictKeys / duplicate-verdict rejection, torn writes, post-FAIL recovery, stale-lock recovery via recoverAndResume(), repeat artifact_invalid, dangling/escaping/evaluations symlinks, configurable budgets, pre_submit checkpoint, and orchestrator FAIL/ok:false/missing_output/escalated paths are untested."
+    ],
+    "nonBlocking": [
+      "maxInfraRetries off-by-one ambiguity between src/runtime/recovery-coordinator.ts L120 (nextAttempts >= maxInfraRetries, yielding 0 retries for 1 and 1 retry for 2) and src/runtime/review-orchestrator.ts L33-35 (maxInfraRetries + 1 loop bound leaving L85 unreachable).",
+      "isValidRuntimeState() in src/runtime/state-store.ts L102-130 does not validate retryBudgets or optional arrays (checkpoints, retryHistory, appliedVerdictKeys), allowing corrupt strings to spread into characters or non-iterables to throw TypeError.",
+      "src/runtime/review-orchestrator.ts imports buildCheckerInputPacket from concrete antigravity-adapter.ts instead of platform-adapter/capability-detector and does not forward lockOptions.",
+      "CheckpointStage 'recovery' is never recorded by recoverRunTransaction(), and PASS gate completion clears activeRun without persisting post_gate metadata.",
+      "clean-state-checklist.md still references antigravity-runtime-adapter (to be updated during Step 9 handoff once Iteration 2 passes)."
+    ]
+  }
+}

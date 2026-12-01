@@ -8,6 +8,7 @@ import {
   type ActiveRunState,
   type ActorRole,
   type ExecutionPhase,
+  type RetryBudgetOptions,
   type RuntimeState,
   type StateVerificationResult
 } from "../domain/types.js";
@@ -86,7 +87,7 @@ export class RuntimeController {
     return verifyStateIntegrity(this.repoRoot, this.checkOptions());
   }
 
-  public startFeature(featureId: string, maxIterations = 3): ActiveRunState {
+  public startFeature(featureId: string, budgets: number | RetryBudgetOptions = 3): ActiveRunState {
     return withWorkspaceLock(this.repoRoot, { ...this.lockOptions, featureId, now: this.now }, () => {
       const catalog = loadFeatureCatalog(this.repoRoot);
       const state = loadRuntimeState(this.repoRoot);
@@ -100,7 +101,7 @@ export class RuntimeController {
       }
       assertDependenciesSatisfied(feature, catalog.features);
       const nowIso = new Date(this.now()).toISOString();
-      const activeRun = createInitialRun(feature, nowIso, maxIterations);
+      const activeRun = createInitialRun(feature, nowIso, budgets);
       feature.lastRunId = activeRun.runId;
       saveFeatureCatalog(this.repoRoot, catalog);
       saveRuntimeState(this.repoRoot, { ...state, updatedAt: nowIso, activeRun });
