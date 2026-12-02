@@ -1,23 +1,16 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-02T03:55:36.501Z",
+  "generatedAt": "2026-12-02T04:45:46.835Z",
   "activeRun": null,
-  "activeFeatureId": "ci-quality-enforcement",
+  "activeFeatureId": "harness-v2-final-audit",
   "activePlanPath": null,
   "acceptanceCriteria": [
-    "GitHub Actions workflow runs init, audit, type-check, unit tests, E2E tests, and shell syntax checks",
-    "Invalid harness state, unauthorized PASS, or failed mandatory tests fail CI",
-    "Recommended branch protection and required status checks are documented honestly without claiming remote config"
+    "AGENTS.md, ANTIGRAVITY.md, README.md, docs/, maker/checker prompts, and SKILL.md are updated and contradiction-free",
+    "Trust model, limitations, 200-line policy refinement, and v1->v2 migration path are documented",
+    "A newly scaffolded project cleanly runs the upgraded v2 lifecycle and passes all audits"
   ],
-  "nextEligibleFeatureId": "ci-quality-enforcement",
-  "blockedFeatures": [
-    {
-      "featureId": "harness-v2-final-audit",
-      "unresolvedDependencies": [
-        "ci-quality-enforcement"
-      ]
-    }
-  ],
+  "nextEligibleFeatureId": "harness-v2-final-audit",
+  "blockedFeatures": [],
   "essentialFiles": [
     "AGENTS.md",
     "ANTIGRAVITY.md",

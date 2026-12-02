@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "ci-quality-enforcement",
+  "runId": "run-20261202035552-351afd6e",
+  "iteration": 1,
+  "iterationId": "ci-quality-enforcement-iter-1",
+  "evaluatedAt": "2026-12-02T04:15:20.245Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "FAIL",
+  "snapshotHash": "sha256:1c0fb405aa8b29806e4d978aee37d5281c67165af9ea2a7cb022f66068391131",
+  "gitHead": "5a1a70513bb2da3715c536c48c7b86ce318a3494",
+  "reportPath": "evaluations/evaluation-report-ci-quality-enforcement-iter-1.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 4,
+    "documentationQuality": 5,
+    "stateManagement": 4,
+    "verificationMechanisms": 2,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 4
+  },
+  "commands": [
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:1c0fb405aa8b29806e4d978aee37d5281c67165af9ea2a7cb022f66068391131 (92 files, gitHead 5a1a70513bb2da3715c536c48c7b86ce318a3494)"
+    },
+    {
+      "command": "bash tools/ci-verify.sh --static .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 13 | Failed: 0"
+    },
+    {
+      "command": "bash tools/ci-verify.sh --state .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 2 | Failed: 0"
+    },
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 77 | suites 22 | pass 77 | fail 0 (including 5 CIQualityEnforcement tests)"
+    },
+    {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 20 | suites 4 | pass 20 | fail 0"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 30 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 19 | Failed: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js bootstrap --verify-only --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "ok: true, mode: verify, pass: 27, fail: 0, skip: 1, na: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: ci-quality-enforcement, activePhase: awaiting_review, pending: 1, pending-review: 1, failed: 0, pass: 11"
+    },
+    {
+      "command": "node dist/src/cli/index.js scope-check --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "inScope: true, hasDeclaredScope: true, checkedFiles: 12, violations: []"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [
+      "tools/ci-verify.sh L132-146 (run_full_pipeline) fails open because Bash inhibits set -e inside the condition of `if ( ... ); then`; Probe A proved that when npm run check, build, test, test:e2e, init.sh, bootstrap --verify-only, and tools/test-init.sh all exited 1 and only tools/test-audit-harness.sh exited 0, `bash tools/ci-verify.sh <dir>` exited 0 (Passed: 16 | Failed: 0).",
+      "tools/ci-verify.sh L71-81 & L100/L121: continue-on-error regex is bypassed by `continue-on-error: True` and `\"true\"` (Probes B3-B4 exit 0); neither ci-verify.sh --static nor tests/ci-workflow.test.ts checks workflow YAML syntax (Probe B5 tab/unclosed bracket exits 0); --state discards all audit-harness.sh and harness verify failure diagnostics via >/dev/null 2>&1 (Probes C1-C2).",
+      "tests/ci-workflow.test.ts omits full-pipeline testing (missing the fail-open bug), masks the forged V2 FAIL-record PASS check behind a leftover awaiting_review activeRun (ERR_STATE_INCONSISTENT) without asserting ERR_QUALITY_GATE_FAILED, asserts only status !== 0 without checking failure diagnostics, and omits negative tests for continue-on-error variants, broken YAML, CRLF TS/workflow, stale lock, and dual pending-review."
+    ],
+    "nonBlocking": [
+      "tools/ci-verify.sh L55-68 & git index mode: --static does not explicitly require init.sh when tools/*.sh exist (Probe B6) nor check executable bit (-x); stage tools/ci-verify.sh with `git update-index --chmod=+x tools/ci-verify.sh` on Windows (core.filemode=false) so ubuntu-latest CI receives 100755.",
+      ".github/workflows/harness-ci.yml L15: Use `cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}` so main branch runs are not cancelled mid-flight.",
+      "tests/ci-workflow.test.ts L16: Resolve REPO_ROOT via import.meta.url instead of process.cwd() for external-CWD resilience (Probe D).",
+      "plans/ci-quality-enforcement.md L25: Plan estimates < 140 lines for tools/ci-verify.sh (actual 157 lines, still well under 200-line limit)."
+    ]
+  }
+}

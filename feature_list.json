@@ -967,13 +967,85 @@
         "Invalid harness state, unauthorized PASS, or failed mandatory tests fail CI",
         "Recommended branch protection and required status checks are documented honestly without claiming remote config"
       ],
-      "status": "pending",
-      "evidencePath": null,
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-ci-quality-enforcement-iter-2.md",
+      "evidence": {
+        "filesModified": [
+          ".gitattributes"
+        ],
+        "filesCreated": [
+          "plans/ci-quality-enforcement.md",
+          ".github/workflows/harness-ci.yml",
+          "tools/ci-verify.sh",
+          "docs/CI-ENFORCEMENT.md",
+          "tests/ci-workflow.test.ts"
+        ],
+        "tests": {
+          "newTestNames": [
+            "defines valid least-privilege cross-platform GitHub Actions workflow with all mandatory gates",
+            "documents required status checks and honest manual branch protection without claiming remote config",
+            "runs ci-verify.sh full pipeline accurately (passes clean fixture, fails when early gate fails before passing last gate)",
+            "fails CI static gate with diagnostics on missing init.sh, syntax errors, CRLF (.sh/.yml/.ts), bad YAML, and continue-on-error variants",
+            "fails CI state gate with diagnostics on unauthorized PASS, unmasked forged FAIL record, stale lock, dual review, corrupt JSON, and failing tests"
+          ],
+          "total": "77/77 PASS across 22 suites (npm test)"
+        },
+        "commands": [
+          {
+            "command": "bash tools/ci-verify.sh --static .",
+            "exitCode": 0,
+            "summary": "Passed: 18 | Failed: 0"
+          },
+          {
+            "command": "bash tools/ci-verify.sh --state .",
+            "exitCode": 0,
+            "summary": "Passed: 2 | Failed: 0"
+          },
+          {
+            "command": "npm run check",
+            "exitCode": 0,
+            "summary": "tsc --noEmit passed with 0 errors"
+          },
+          {
+            "command": "npm test",
+            "exitCode": 0,
+            "summary": "77/77 PASS across 22 suites"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+          },
+          {
+            "command": "node dist/src/cli/index.js bootstrap --verify-only --json",
+            "exitCode": 0,
+            "summary": "ok=true, mode=verify"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 35 | Failed: 0"
+          },
+          {
+            "command": "bash tools/test-init.sh && bash tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "30/0 & 19/0 PASS"
+          },
+          {
+            "command": "node dist/src/cli/index.js scope-check --json",
+            "exitCode": 0,
+            "summary": "inScope=true, violations=[]"
+          }
+        ]
+      },
+      "testedAt": "2026-12-02T04:26:27.696Z",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-02T04:43:10.000Z",
+      "loopIterations": 2,
+      "lastRunId": "run-20261202035552-351afd6e",
+      "snapshotHash": "sha256:eb571e2354cdd689ee1e746d0821a69264068fc1c52236278cfa887c378deba7",
+      "evaluationRecordPath": "evaluations/evaluation-record-ci-quality-enforcement-iter-2.json",
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 4.22/5, Criterion 5 = 2/5 < 3, Evidence 4/5 SPECIFIC; V2 gate -> status=failed, phase=retrying; 3 blocking issues). Iteration 2 PASS (Avg 4.67/5, min 4/5, Evidence 4/5 SPECIFIC; V2 gate authorized -> status=pass, finalPhase=completed, record=evaluations/evaluation-record-ci-quality-enforcement-iter-2.json): All 3 Iter 1 blocking issues and 4 non-blocking observations resolved and independently verified via snapshot (sha256:eb571e2354cdd689ee1e746d0821a69264068fc1c52236278cfa887c378deba7, 92 files, verbatim gitHead 5a1a70513bb2da3715c536c48c7b86ce318a3494), bash tools/ci-verify.sh --static . (18/0), --state . (2/0), live full pipeline bash tools/ci-verify.sh . (28/0), npm check/build/test (77/77 across 22 suites, 5/5 CIQualityEnforcement), npm run test:e2e (20/20 across 4 suites), init.sh (27/0/1/0), audit-harness.sh (35/0), test-init.sh (30/0), test-audit-harness.sh (19/0), CLI bootstrap --verify-only (27/0/1/0), verify (valid=true pre- and post-PASS), scope-check (inScope=true, violations=[]), static hygiene (139 files, 59 TS files <200 lines max 195, 0 CRLF, 0 any, 0 cycles), PyYAML workflow parse, and adversarial Probes A1-A3 (7-gate fail, solo E2E fail, solo test-init fail), B1-B11 (PyYAML + Node fallback), C1-C3 (stderr diagnostics). 5 minor non-blocking observations (incl. staging tools/ci-verify.sh with --chmod=+x before commit) noted in evaluations/evaluation-report-ci-quality-enforcement-iter-2.md."
     },
     {
       "id": "harness-v2-final-audit",

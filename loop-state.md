@@ -4,10 +4,10 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: lifecycle-e2e-testing
-- Name: End-to-End Lifecycle Testing
+- ID: ci-quality-enforcement
+- Name: CI & Final Enforcement
 - Status (pending/pending-review/pass/failed): pass
-- Active Role: generator (Evaluator PASS authorized via V2 gate; ready for Step 9 handoff & commit; runId=run-20261202033631-908a9cc7)
+- Active Role: generator (Evaluator Iteration 2 PASS authorized via V2 gate; ready for Step 9 handoff, +x staging of `tools/ci-verify.sh`, clean-state commit, and next feature `harness-v2-final-audit`)
 
 ## Iteration History
 
@@ -94,5 +94,23 @@
 - Issues: None (Blocking: 0; Avg 4.67/5, min score 4, Evidence 5 SPECIFIC; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 5 minor non-blocking observations noted in report)
 - Fixes applied: Implemented 20-scenario isolated E2E behavioral suite (`tests/e2e-helper.ts`, `tests/e2e-lifecycle-{core,gate,recovery,security}.test.ts`), added `npm run test:e2e`, and documented simulated vs real Antigravity evidence boundary in `docs/E2E-VERIFICATION.md` (72/72 PASS across 21 suites, 20/20 E2E PASS).
 
+### ci-quality-enforcement — Iteration 1
+- Started at: 2026-12-02T10:55:52+07:00
+- Generator finished at: 2026-12-02T11:02:29+07:00
+- Evaluator finished at: 2026-12-02T11:15:20+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-ci-quality-enforcement-iter-1.md](evaluations/evaluation-report-ci-quality-enforcement-iter-1.md) (record: `evaluations/evaluation-record-ci-quality-enforcement-iter-1.json`)
+- Issues: Avg 4.22/5 (Criterion 5 = 2/5 < 3, Evidence = 4/5 SPECIFIC; V2 gate -> `status=failed`, `phase=retrying`). 3 blocking issues: (1) `tools/ci-verify.sh` L132-146 (`run_full_pipeline`) fails open (`exit 0`, `Passed: 16 | Failed: 0` when 7 mandatory gates fail and only `tools/test-audit-harness.sh` exits `0`) because Bash inhibits `set -e` inside `if ( ... ); then`; (2) `tools/ci-verify.sh` `--static` misses `continue-on-error: True`/`"true"` and malformed workflow YAML (`bad_tab: [unclosed`), while `--state` discards all `audit-harness.sh`/`harness verify` failure diagnostics via `>/dev/null 2>&1`; (3) `tests/ci-workflow.test.ts` never tests full-pipeline mode, masks forged V2 `FAIL`-record PASS testing behind leftover `awaiting_review` `activeRun` (`ERR_STATE_INCONSISTENT`) without asserting `ERR_QUALITY_GATE_FAILED`, and asserts only `status !== 0` without checking diagnostics or edge cases. 4 non-blocking observations noted in report.
+- Fixes applied: Added `.github/workflows/harness-ci.yml` (`ubuntu-latest`/`windows-latest`, least-privilege `contents: read`, `npm ci`, zero `continue-on-error`), `tools/ci-verify.sh` (`--static`/`--state`/full CI verification), `.gitattributes` LF rules, `docs/CI-ENFORCEMENT.md` (honest manual branch protection guide), and `tests/ci-workflow.test.ts` (5/5 PASS; 77/77 total).
+
+### ci-quality-enforcement — Iteration 2
+- Started at: 2026-12-02T11:18:13+07:00
+- Generator finished at: 2026-12-02T11:26:28+07:00
+- Evaluator finished at: 2026-12-02T11:44:01+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-ci-quality-enforcement-iter-2.md](evaluations/evaluation-report-ci-quality-enforcement-iter-2.md) (record: `evaluations/evaluation-record-ci-quality-enforcement-iter-2.json`)
+- Issues: None (Blocking: 0; Avg 4.67/5, min score 4, Evidence 4 SPECIFIC; V2 gate authorized -> `status=pass`, `finalPhase=completed`; live `bash tools/ci-verify.sh .` 28/0 + Probes A1-A3, B1-B11, C1-C3 PASS; 5 minor non-blocking observations incl. `--chmod=+x` staging of `tools/ci-verify.sh` noted in report)
+- Fixes applied: Resolved all 3 Iter 1 blocking issues + 4 non-blocking observations (replaced `if ( ... )` fail-open subshell with per-gate `run_gate()`, added PyYAML + Node YAML syntax & case-insensitive/quoted `continue-on-error` validation, required `init.sh` + `-x` check, preserved failure diagnostics to `stderr`, set `cancel-in-progress` non-main, resolved `REPO_ROOT` via `fileURLToPath`, added full-pipeline positive/negative + unmasked `ERR_QUALITY_GATE_FAILED` + edge diagnostic tests; `ci-verify.sh` 176 lines, `ci-workflow.test.ts` 181 lines, 77/77 PASS).
+
 ## Next Action
-- Generator executes Step 9 post-PASS handoff (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, remove transient `evaluation-request.md`, archive run events if desired, commit cleanly) and moves to next eligible feature (`ci-quality-enforcement`).
+- Generator completes Step 9 post-PASS handoff for `ci-quality-enforcement` (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, remove transient `evaluation-request.md`, stage `tools/ci-verify.sh` as `100755` via `git update-index --chmod=+x tools/ci-verify.sh`, commit cleanly), then proceeds to `harness-v2-final-audit`.
