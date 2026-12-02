@@ -1,26 +1,19 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-02T02:33:40.913Z",
+  "generatedAt": "2026-12-02T03:55:36.501Z",
   "activeRun": null,
-  "activeFeatureId": "lifecycle-e2e-testing",
+  "activeFeatureId": "ci-quality-enforcement",
   "activePlanPath": null,
   "acceptanceCriteria": [
-    "All 20 mandatory lifecycle scenarios pass reproducibly in isolated temporary workspaces",
-    "Simulated integration tests are clearly separated from real Antigravity integration evidence",
-    "All existing shell and unit regression tests continue to pass"
+    "GitHub Actions workflow runs init, audit, type-check, unit tests, E2E tests, and shell syntax checks",
+    "Invalid harness state, unauthorized PASS, or failed mandatory tests fail CI",
+    "Recommended branch protection and required status checks are documented honestly without claiming remote config"
   ],
-  "nextEligibleFeatureId": "lifecycle-e2e-testing",
+  "nextEligibleFeatureId": "ci-quality-enforcement",
   "blockedFeatures": [
-    {
-      "featureId": "ci-quality-enforcement",
-      "unresolvedDependencies": [
-        "lifecycle-e2e-testing"
-      ]
-    },
     {
       "featureId": "harness-v2-final-audit",
       "unresolvedDependencies": [
-        "lifecycle-e2e-testing",
         "ci-quality-enforcement"
       ]
     }

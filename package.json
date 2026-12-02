@@ -13,6 +13,7 @@
     "check": "tsc --noEmit",
     "build": "tsc",
     "test": "npm run build && node --test \"dist/tests/**/*.test.js\"",
+    "test:e2e": "npm run build && node --test \"dist/tests/e2e-*.test.js\"",
     "harness": "node dist/src/cli/index.js"
   },
   "devDependencies": {

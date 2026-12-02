@@ -117,3 +117,8 @@
 - **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 2 Avg `4.78 / 5.00`, live V2 `harness gate` PASS, report `evaluations/evaluation-report-runtime-observability-iter-2.md` & record `evaluation-record-runtime-observability-iter-2.json`).
 - **Delivered**: `src/shared/redactor.ts` (API keys/headers/JWT/PEM/JSON/URI/Buffer/Date/circular redaction), `src/runtime/event-fs.ts` + `event-logger.ts` + `event-summary.ts` (append-only JSONL under `.harness/events/`, newline-safe archival to `.harness/archive/events/`, symlink containment, `command_executed` instrumentation across `gate-applier` & `recordCommandExecution`, timeline reconstruction, honest local-trust note), CLI decomposition (`query-commands.ts` + `events [--run] [--archive]`), `.harness/archive/loop-state-history-part-1.md`, and `52/52` unit tests across 17 suites.
 - **Next**: Feature 8 (`lifecycle-e2e-testing`).
+
+## Feature 8 (`lifecycle-e2e-testing`) - 2026-12-02
+- **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 1 Avg `4.67 / 5.00`, live V2 `harness gate` PASS, report `evaluations/evaluation-report-lifecycle-e2e-testing-iter-1.md` & record `evaluation-record-lifecycle-e2e-testing-iter-1.json`).
+- **Delivered**: 20-scenario isolated E2E behavioral suite (`tests/e2e-helper.ts`, `tests/e2e-lifecycle-{core,gate,recovery,security}.test.ts`), `npm run test:e2e` (`20/20` PASS across 4 suites, `72/72` total across 21 suites), and `docs/E2E-VERIFICATION.md` separating deterministic simulated tests from archived real Antigravity subagent evidence.
+- **Next**: Feature 9 (`ci-quality-enforcement`).

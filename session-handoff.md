@@ -3,20 +3,20 @@
 ## Last Session: 2026-12-02
 
 ### What Was Accomplished
-- Completed Feature 7 (`runtime-observability`) through the live V2 runtime lifecycle: Iteration 1 FAIL (`3.78/5`) caught spread-order clobbering, timeline escalation/clock/torn-PASS bugs, redactor edge cases, pre-write event containment, and `command_executed` gap; Iteration 2 **PASS** (`4.78 / 5.00`, min `4/5`, Evidence `5/5`, 10/10 adversarial probes PASS, `0` circular imports, `harness gate` authorized -> `status: "pass"`, `completedRuns: 5`, live timeline `eventCount: 19, commandCount: 11`).
-- Delivered `redactor.ts`, `event-fs.ts`, `event-logger.ts`, `event-summary.ts`, CLI `query-commands.ts` + `events [--run] [--archive]`, archived early `loop-state.md` history, and `52/52` unit tests across 17 suites.
+- Completed Feature 8 (`lifecycle-e2e-testing`) on Iteration 1 through the live V2 runtime lifecycle: independent Evaluator returned **PASS** (`4.67 / 5.00`, min `4/5`, Evidence `5/5`, `0` blocking issues, `harness gate` authorized -> `status: "pass"`, `finalPhase: "completed"`, `20/20` E2E PASS reproduced 3x, `72/72` total across 21 suites).
+- Delivered `tests/e2e-helper.ts`, `tests/e2e-lifecycle-{core,gate,recovery,security}.test.ts` (`S01`–`S20`), `npm run test:e2e`, and `docs/E2E-VERIFICATION.md` separating deterministic simulated E2E tests from archived real Antigravity subagent runs.
 
 ### What Remains
-- Remaining V2 features (P1/P2): `lifecycle-e2e-testing`, `ci-quality-enforcement`, `harness-v2-final-audit`.
+- Remaining V2 features (P1/P2): `ci-quality-enforcement`, `harness-v2-final-audit`.
 
 ### Blockers
 - None.
 
 ### Next Steps
-- Implement Feature 8 (`lifecycle-e2e-testing`, 20 mandatory E2E behavioral scenarios) via the live V2 runtime lifecycle (`harness start lifecycle-e2e-testing`).
+- Implement Feature 9 (`ci-quality-enforcement`, GitHub Actions workflow + branch protection docs + CI enforcement tests) via the live V2 runtime lifecycle (`harness start ci-quality-enforcement`).
 
 ### Loop State
-- Current feature: `runtime-observability` (Observability & Audit Trail) - next pending: `lifecycle-e2e-testing`
+- Current feature: `lifecycle-e2e-testing` (End-to-End Lifecycle Testing) - next pending: `ci-quality-enforcement`
 - Current status (pending/pending-review/pass/failed): `pass`
-- Last evaluator verdict: `PASS` (4.78 / 5.00 at `2026-12-02T09:30:30+07:00`)
-- Loop iterations so far: 2
+- Last evaluator verdict: `PASS` (4.67 / 5.00 at `2026-12-02T10:53:40+07:00`)
+- Loop iterations so far: 1

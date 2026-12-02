@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "updatedAt": "2026-12-02T02:31:39.910Z",
+  "updatedAt": "2026-12-02T03:53:44.841Z",
   "activeRun": null,
   "completedRuns": [
     {
@@ -75,6 +75,23 @@
         "iteration": 2,
         "snapshotHash": "sha256:f9751e5663a0c048cb7ac773bdd8542ea77c9b66d2f0ee407551f0340e694e29",
         "timestamp": "2026-12-02T02:31:39.910Z",
+        "note": "quality gate authorized PASS"
+      }
+    },
+    {
+      "runId": "run-20261202033631-908a9cc7",
+      "featureId": "lifecycle-e2e-testing",
+      "outcome": "pass",
+      "iterations": 1,
+      "finishedAt": "2026-12-02T03:53:44.841Z",
+      "verdictKey": "run-20261202033631-908a9cc7:lifecycle-e2e-testing-iter-1:evaluations/evaluation-record-lifecycle-e2e-testing-iter-1.json",
+      "postGateCheckpoint": {
+        "checkpointId": "chk-20261202035344-976ae1e5",
+        "stage": "post_gate",
+        "phase": "completed",
+        "iteration": 1,
+        "snapshotHash": "sha256:71db50008655f7460190a506bc0299f891dc3a9c3fff4f4a107f360b1d961928",
+        "timestamp": "2026-12-02T03:53:44.841Z",
         "note": "quality gate authorized PASS"
       }
     }
