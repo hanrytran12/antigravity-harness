@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "updatedAt": "2026-12-02T01:57:38.879Z",
+  "updatedAt": "2026-12-02T02:31:39.910Z",
   "activeRun": null,
   "completedRuns": [
     {
@@ -58,6 +58,23 @@
         "iteration": 2,
         "snapshotHash": "sha256:33f4d7a20121e14406933ed43aa3ae6dec98866542ccfbbf0e83a88b04756cea",
         "timestamp": "2026-12-02T01:57:38.879Z",
+        "note": "quality gate authorized PASS"
+      }
+    },
+    {
+      "runId": "run-20261202020008-84b4a591",
+      "featureId": "runtime-observability",
+      "outcome": "pass",
+      "iterations": 2,
+      "finishedAt": "2026-12-02T02:31:39.910Z",
+      "verdictKey": "run-20261202020008-84b4a591:runtime-observability-iter-2:evaluations/evaluation-record-runtime-observability-iter-2.json",
+      "postGateCheckpoint": {
+        "checkpointId": "chk-20261202023139-bda8ebec",
+        "stage": "post_gate",
+        "phase": "completed",
+        "iteration": 2,
+        "snapshotHash": "sha256:f9751e5663a0c048cb7ac773bdd8542ea77c9b66d2f0ee407551f0340e694e29",
+        "timestamp": "2026-12-02T02:31:39.910Z",
         "note": "quality gate authorized PASS"
       }
     }

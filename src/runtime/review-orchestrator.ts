@@ -1,7 +1,8 @@
 import { buildCheckerInputPacket } from "../adapters/capability-detector.js";
 import type { CheckerInvocationOutcome, PlatformAdapter } from "../adapters/platform-adapter.js";
 import { HarnessError } from "../shared/errors.js";
-import type { AcquireLockOptions } from "../shared/workspace-lock.js";
+import { withWorkspaceLock, type AcquireLockOptions } from "../shared/workspace-lock.js";
+import { emitRunEvent } from "./event-logger.js";
 import type { ApplyGateResult } from "./gate-applier.js";
 import { RecoveryCoordinator } from "./recovery-coordinator.js";
 import { findFeatureOrThrow, requireActiveRun } from "./run-helpers.js";
@@ -28,8 +29,9 @@ export async function runBoundedReviewCycle(
   adapter: PlatformAdapter,
   options: ReviewCycleOptions = {}
 ): Promise<ReviewCycleResult> {
-  const controller = new RuntimeController(repoRoot, { now: options.now, lockOptions: options.lockOptions });
-  const recovery = new RecoveryCoordinator(repoRoot, { now: options.now, lockOptions: options.lockOptions });
+  const nowFn = options.now ?? Date.now;
+  const controller = new RuntimeController(repoRoot, { now: nowFn, lockOptions: options.lockOptions });
+  const recovery = new RecoveryCoordinator(repoRoot, { now: nowFn, lockOptions: options.lockOptions });
 
   let attempts = 0;
   // maxInfraRetries = retries after initial attempt => total bounded turns = maxInfraRetries + 1
@@ -61,8 +63,29 @@ export async function runBoundedReviewCycle(
 
     recovery.recordCheckpoint("pre_checker", `invoking checker attempt ${attempts + 1}`);
     attempts += 1;
+    withWorkspaceLock(repoRoot, { ...options.lockOptions, now: nowFn }, () => {
+      emitRunEvent(repoRoot, active, "evaluator", "checker_invoked", "ok", {
+        timestamp: new Date(nowFn()).toISOString(), details: { attempt: attempts }
+      });
+    });
     const outcome = await adapter.invokeChecker(packet, { timeoutMs: options.timeoutMs });
     recovery.recordCheckpoint("post_checker", `checker status=${outcome.status}`);
+    withWorkspaceLock(repoRoot, { ...options.lockOptions, now: nowFn }, () => {
+      emitRunEvent(
+        repoRoot,
+        active,
+        "evaluator",
+        "checker_result",
+        outcome.status === "completed" ? "ok" : outcome.status === "fallback_required" ? "fallback" : "fail",
+        {
+          timestamp: new Date(nowFn()).toISOString(),
+          durationMs: outcome.durationMs,
+          evidenceRef: outcome.reportPath ?? undefined,
+          errorCode: outcome.errorCode ?? undefined,
+          details: { status: outcome.status, attempt: attempts, invocationId: outcome.invocationId }
+        }
+      );
+    });
 
     if (outcome.status === "fallback_required") {
       return { status: "fallback_required", attempts, lastInvocation: outcome, gateResult: null };

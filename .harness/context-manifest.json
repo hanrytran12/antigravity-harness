@@ -1,23 +1,16 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-02T01:59:28.625Z",
+  "generatedAt": "2026-12-02T02:33:40.913Z",
   "activeRun": null,
-  "activeFeatureId": "runtime-observability",
+  "activeFeatureId": "lifecycle-e2e-testing",
   "activePlanPath": null,
   "acceptanceCriteria": [
-    "Structured JSONL events capture run/feature/iteration/role/phase/outcome/commands/retries/escalations",
-    "Complete feature lifecycle can be reconstructed from recorded events",
-    "Secrets and sensitive patterns are redacted before persistence",
-    "Historical events archive separately from active startup context"
+    "All 20 mandatory lifecycle scenarios pass reproducibly in isolated temporary workspaces",
+    "Simulated integration tests are clearly separated from real Antigravity integration evidence",
+    "All existing shell and unit regression tests continue to pass"
   ],
-  "nextEligibleFeatureId": "runtime-observability",
+  "nextEligibleFeatureId": "lifecycle-e2e-testing",
   "blockedFeatures": [
-    {
-      "featureId": "lifecycle-e2e-testing",
-      "unresolvedDependencies": [
-        "runtime-observability"
-      ]
-    },
     {
       "featureId": "ci-quality-enforcement",
       "unresolvedDependencies": [
@@ -27,7 +20,6 @@
     {
       "featureId": "harness-v2-final-audit",
       "unresolvedDependencies": [
-        "runtime-observability",
         "lifecycle-e2e-testing",
         "ci-quality-enforcement"
       ]

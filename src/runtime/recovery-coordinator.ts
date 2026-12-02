@@ -8,6 +8,7 @@ import type {
 import { generateId } from "../shared/atomic-fs.js";
 import { HarnessError, type HarnessErrorCode } from "../shared/errors.js";
 import { withWorkspaceLock, type AcquireLockOptions } from "../shared/workspace-lock.js";
+import { emitRunEvent, ensureEventLogWritable } from "./event-logger.js";
 import { recoverRunTransaction, type RecoveryAction, type RecoveryReport } from "./recovery-resume.js";
 import { buildTransitionedRun, requireActiveRun } from "./run-helpers.js";
 import { loadRuntimeState, saveRuntimeState } from "./state-store.js";
@@ -47,6 +48,7 @@ export class RecoveryCoordinator {
         updatedAt: nowIso,
         checkpoints: [...(active.checkpoints ?? []), checkpoint]
       };
+      ensureEventLogWritable(this.repoRoot, updated.runId);
       saveRuntimeState(this.repoRoot, { ...state, updatedAt: nowIso, activeRun: updated });
       return checkpoint;
     });
@@ -95,7 +97,11 @@ export class RecoveryCoordinator {
         lastErrorCode: exhausted ? "ERR_RETRY_BUDGET_EXHAUSTED" : "ERR_QUALITY_GATE_FAILED",
         lastErrorMessage: reason
       };
+      ensureEventLogWritable(this.repoRoot, updated.runId);
       saveRuntimeState(this.repoRoot, { ...state, updatedAt: nowIso, activeRun: updated });
+      emitRunEvent(this.repoRoot, updated, "runtime", exhausted ? "escalation" : "retry_recorded", exhausted ? "escalated" : "retry", {
+        timestamp: nowIso, errorCode: updated.lastErrorCode ?? undefined, details: { category: "implementation", attempt: nextAttempts, reason }
+      });
       return { escalated: exhausted, activeRun: updated };
     });
   }
@@ -156,7 +162,11 @@ export class RecoveryCoordinator {
         lastErrorCode: errorCode,
         lastErrorMessage: reason
       };
+      ensureEventLogWritable(this.repoRoot, updated.runId);
       saveRuntimeState(this.repoRoot, { ...state, updatedAt: nowIso, activeRun: updated });
+      emitRunEvent(this.repoRoot, updated, "runtime", exhausted ? "escalation" : "retry_recorded", exhausted ? "escalated" : "retry", {
+        timestamp: nowIso, errorCode, details: { category: "infrastructure", kind, attempt: nextAttempts, reason }
+      });
       return { escalated: exhausted, activeRun: updated };
     });
   }
@@ -164,7 +174,22 @@ export class RecoveryCoordinator {
   public recoverAndResume(): RecoveryReport {
     return withWorkspaceLock(this.repoRoot, { ...this.lockOptions, now: this.now }, (_lock, recoveredStaleLock) => {
       const state = loadRuntimeState(this.repoRoot);
-      return recoverRunTransaction(this.repoRoot, state, new Date(this.now()).toISOString(), recoveredStaleLock);
+      const nowIso = new Date(this.now()).toISOString();
+      const report = recoverRunTransaction(this.repoRoot, state, nowIso, recoveredStaleLock);
+      const refRun = report.activeRun ?? state.activeRun;
+      if (refRun) {
+        const completedPass = report.action === "applied_pending_verdict" && report.appliedGate?.featureStatus === "pass";
+        const eventRun = completedPass ? { ...refRun, phase: "completed" as const } : refRun;
+        emitRunEvent(this.repoRoot, eventRun, "runtime", "recovery_action", report.errorCode ? "fail" : "ok", {
+          timestamp: nowIso, errorCode: report.errorCode ?? undefined, details: { action: report.action, recoveredStaleLock }
+        });
+        if (completedPass) {
+          emitRunEvent(this.repoRoot, eventRun, "runtime", "run_completed", "ok", {
+            timestamp: nowIso, evidenceRef: report.appliedGate?.outcome.record.reportPath
+          });
+        }
+      }
+      return report;
     });
   }
 }

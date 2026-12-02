@@ -29,6 +29,7 @@ const USAGE = [
   "  context [--persist]                 Build minimal progressive-disclosure startup context manifest",
   "  scope-check [--files a,b]           Validate changed files against active feature scope",
   "  scope-approve --file <p> --reason <t> Record explicit human approval for material scope expansion",
+  "  events [--run <id>] [--archive]     Inspect reconstructed event timeline or archive completed logs",
   "  verify                              Validate canonical state integrity and invariants"
 ].join("\n");
 
@@ -73,12 +74,15 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       flags["verify-only"] = "true";
     } else if (token === "--persist") {
       flags.persist = "true";
+    } else if (token === "--archive") {
+      flags.archive = "true";
     } else if (
       token === "--root" ||
       token === "--reason" ||
       token === "--snapshot" ||
       token === "--files" ||
       token === "--file" ||
+      token === "--run" ||
       token === "--max-iterations" ||
       token === "--max-self-verify" ||
       token === "--max-infra"

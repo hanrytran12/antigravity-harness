@@ -3,6 +3,7 @@ import { HarnessError } from "../shared/errors.js";
 import { assertSafeRelativePath } from "../shared/path-guard.js";
 import { withWorkspaceLock, type AcquireLockOptions } from "../shared/workspace-lock.js";
 import { tryReadContainedPlan } from "./context-planner.js";
+import { emitRunEvent, ensureEventLogWritable } from "./event-logger.js";
 import { findFeatureOrThrow, requireActiveRun } from "./run-helpers.js";
 import {
   assertSafeScopePattern,
@@ -141,7 +142,11 @@ export function approveScopeExpansion(
       updatedAt: nowIso,
       approvedScopeExpansions: [...(active.approvedScopeExpansions ?? []), approval]
     };
+    ensureEventLogWritable(repoRoot, updated.runId);
     saveRuntimeState(repoRoot, { ...state, updatedAt: nowIso, activeRun: updated });
+    emitRunEvent(repoRoot, updated, approvedBy, "scope_approved", "ok", {
+      timestamp: nowIso, details: { files: cleanFiles, reason: cleanReason }
+    });
     return approval;
   });
 }

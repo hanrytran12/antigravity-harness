@@ -21,7 +21,8 @@ import {
   type LockCheckOptions,
   type LockInspection
 } from "../shared/workspace-lock.js";
-import { buildStartupContextManifest, assertPlanningReady } from "./context-planner.js";
+import { assertPlanningReady, buildStartupContextManifest } from "./context-planner.js";
+import { emitRunEvent, ensureEventLogWritable } from "./event-logger.js";
 import { applyQualityGateVerdict, type ApplyGateResult } from "./gate-applier.js";
 import {
   assertDependenciesSatisfied,
@@ -95,21 +96,19 @@ export class RuntimeController {
       assertNoConcurrentRun(state, catalog.features, featureId);
       const feature = findFeatureOrThrow(catalog.features, featureId);
       if (feature.status !== "pending" && feature.status !== "failed") {
-        throw new HarnessError("ERR_FEATURE_NOT_ELIGIBLE", `Feature '${featureId}' status '${feature.status}' cannot be started`, {
-          featureId,
-          status: feature.status
-        });
+        throw new HarnessError("ERR_FEATURE_NOT_ELIGIBLE", `Feature '${featureId}' status '${feature.status}' cannot be started`, { featureId, status: feature.status });
       }
       assertDependenciesSatisfied(feature, catalog.features);
       const nowIso = new Date(this.now()).toISOString();
       const activeRun = createInitialRun(feature, nowIso, budgets);
       feature.lastRunId = activeRun.runId;
       const nextState: RuntimeState = { ...state, updatedAt: nowIso, activeRun };
-      // Validate plan containment & build manifest BEFORE persisting any state files
       buildStartupContextManifest(this.repoRoot, { persist: false, catalog, state: nextState, now: this.now });
+      ensureEventLogWritable(this.repoRoot, activeRun.runId);
       saveFeatureCatalog(this.repoRoot, catalog);
       saveRuntimeState(this.repoRoot, nextState);
       buildStartupContextManifest(this.repoRoot, { persist: true, catalog, state: nextState, now: this.now });
+      emitRunEvent(this.repoRoot, activeRun, "runtime", "run_started", "ok", { timestamp: nowIso, details: { budgets: activeRun.retryBudgets } });
       return activeRun;
     });
   }
@@ -137,7 +136,9 @@ export class RuntimeController {
       const updated = buildTransitionedRun(active, targetPhase, actor, reason, nowIso);
       const nextState: RuntimeState =
         targetPhase === "idle" ? { ...state, updatedAt: nowIso, activeRun: null } : { ...state, updatedAt: nowIso, activeRun: updated };
+      ensureEventLogWritable(this.repoRoot, updated.runId);
       saveRuntimeState(this.repoRoot, nextState);
+      emitRunEvent(this.repoRoot, updated, actor, "phase_transition", "ok", { timestamp: nowIso, details: { from: active.phase, to: targetPhase, reason } });
       return updated;
     });
   }
@@ -161,23 +162,19 @@ export class RuntimeController {
       feature.loopIterations = active.iteration;
       feature.lastRunId = active.runId;
       feature.snapshotHash = snapshotHash;
-      if (options.evidence !== undefined) {
-        feature.evidence = options.evidence;
-      }
+      if (options.evidence !== undefined) feature.evidence = options.evidence;
+      ensureEventLogWritable(this.repoRoot, updatedRun.runId);
       saveFeatureCatalog(this.repoRoot, catalog);
       saveRuntimeState(this.repoRoot, { ...state, updatedAt: nowIso, activeRun: updatedRun });
+      emitRunEvent(this.repoRoot, updatedRun, "maker", "feature_submitted", "ok", { timestamp: nowIso, details: { snapshotHash } });
       return updatedRun;
     });
   }
 
-  public applyQualityGate(
-    recordRelativePath: string,
-    options: { readonly checkLiveSnapshot?: boolean } = {}
-  ): ApplyGateResult {
-    return withWorkspaceLock(this.repoRoot, { ...this.lockOptions, now: this.now }, () => {
-      const nowIso = new Date(this.now()).toISOString();
-      return applyQualityGateVerdict(this.repoRoot, recordRelativePath, nowIso, options);
-    });
+  public applyQualityGate(recordRelativePath: string, options: { readonly checkLiveSnapshot?: boolean } = {}): ApplyGateResult {
+    return withWorkspaceLock(this.repoRoot, { ...this.lockOptions, now: this.now }, () =>
+      applyQualityGateVerdict(this.repoRoot, recordRelativePath, new Date(this.now()).toISOString(), options)
+    );
   }
 
   public resume(): ResumeResult {

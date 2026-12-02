@@ -12,7 +12,7 @@
 ## Architecture
 - [x] Layer boundaries defined in `docs/ARCHITECTURE.md` are respected
 - [x] No forbidden cross-layer or circular imports were introduced
-- [x] Changes stay strictly scoped to the single active feature (`context-planning-management`)
+- [x] Changes stay strictly scoped to the single active feature (`runtime-observability`)
 
 ## Runtime
 - [x] Application starts cleanly without uncaught errors or warnings *(N/A — generic harness template)*
@@ -49,7 +49,7 @@
 
 ## Scripts
 - [x] `bash init.sh` runs and exits 0 (`Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0`)
-- [x] `npm test` runs and exits 0 (`Passed: 45 | Failed: 0`)
+- [x] `npm test` runs and exits 0 (`Passed: 52 | Failed: 0`)
 - [x] `bash tools/test-init.sh` runs and exits 0 (`Passed: 30 | Failed: 0`)
 - [x] `bash tools/audit-harness.sh .` runs and exits 0 (`Passed: 35 | Failed: 0`)
 - [x] `bash tools/test-audit-harness.sh` runs and exits 0 (`Passed: 19 | Failed: 0`)

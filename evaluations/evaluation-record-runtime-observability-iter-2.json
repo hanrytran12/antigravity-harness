@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "runtime-observability",
+  "runId": "run-20261202020008-84b4a591",
+  "iteration": 2,
+  "iterationId": "runtime-observability-iter-2",
+  "evaluatedAt": "2026-12-02T02:30:23.908Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "PASS",
+  "snapshotHash": "sha256:f9751e5663a0c048cb7ac773bdd8542ea77c9b66d2f0ee407551f0340e694e29",
+  "gitHead": "cacaba7ab4df30a6b2172cf8617db58b4337c3d4",
+  "reportPath": "evaluations/evaluation-report-runtime-observability-iter-2.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 5,
+    "documentationQuality": 5,
+    "stateManagement": 4,
+    "verificationMechanisms": 5,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 5
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 52 | suites 17 | pass 52 | fail 0 (SecretRedactor 2/2, RuntimeObservabilityAndAuditTrail 2/2, RuntimeObservabilityEdgeAndSecurity 3/3)"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0 (read-only verify; zero npm install)"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 30 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 19 | Failed: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: runtime-observability, activePhase: awaiting_review, pending: 3, pending-review: 1, failed: 0, pass: 9"
+    },
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:f9751e5663a0c048cb7ac773bdd8542ea77c9b66d2f0ee407551f0340e694e29 (80 files, gitHead cacaba7ab4df30a6b2172cf8617db58b4337c3d4)"
+    },
+    {
+      "command": "node dist/src/cli/index.js events --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "activeRunId: run-20261202020008-84b4a591, eventCount: 6, iterationsObserved: [1, 2], latestPhase: awaiting_review, finalOutcome: ok"
+    },
+    {
+      "command": "node dist/src/cli/index.js scope-check --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "inScope: true, hasDeclaredScope: true, checkedFiles: 25, violations: []"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [],
+    "nonBlocking": [
+      "recoverAndResume() (src/runtime/recovery-coordinator.ts L176-180) calls recoverRunTransaction() before emitRunEvent() without upfront ensureEventLogWritable(); adding a pre-flight check when state.activeRun exists would keep torn-write recovery atomic under a symlinked .harness/events/.",
+      "On pending-PASS crash recovery (non-torn PASS), applyQualityGateVerdict() and recoverAndResume() L186-190 both emit run_completed (duplicate terminal event; timeline summary fields remain accurate).",
+      "redactor.ts Pattern 7 does not include authorization|cookie|credential|dsn|connection[_-]?string for double-encoded JSON string literals using non-Bearer custom schemes (object keys, HTTP headers, and Bearer/Basic in JSON are all redacted); redactInternal() also leaves BigInt values for JSON.stringify.",
+      "emitRunEvent() (src/runtime/event-logger.ts L96) spreads ...extra after runId/featureId/phase (safe under TypeScript Pick<...>, destructuring the 7 optional keys explicitly would also harden untyped JS callers).",
+      "Optional SKIP/NA commands in EvaluationRecord.commands map to outcome='fail' in gate-applier.ts L117; run-${safeRunId}.jsonl yields a run-run- prefix when runId begins with 'run-'.",
+      "Update progress.md, session-handoff.md, clean-state-checklist.md, and clean up transient evaluation-request.md during Generator Step 9 post-PASS handoff."
+    ]
+  }
+}

@@ -6,6 +6,7 @@ import type { ActiveRunState, CheckpointRecord, FeatureCatalog, RuntimeState } f
 import { generateId } from "../shared/atomic-fs.js";
 import { HarnessError } from "../shared/errors.js";
 import { assertSafeRelativePath } from "../shared/path-guard.js";
+import { emitRunEvent, ensureEventLogWritable } from "./event-logger.js";
 import { evaluateQualityGate, type QualityGateOutcome } from "./quality-gate.js";
 import { buildTransitionedRun, findFeatureOrThrow, requireActiveRun } from "./run-helpers.js";
 import { loadFeatureCatalog, loadRuntimeState, saveFeatureCatalog, saveRuntimeState } from "./state-store.js";
@@ -71,6 +72,7 @@ export function applyQualityGateVerdict(
     checkLiveSnapshot: options.checkLiveSnapshot
   });
   const cleanReportPath = assertSafeRelativePath(outcome.record.reportPath, "evaluations");
+  ensureEventLogWritable(repoRoot, active.runId);
 
   if (outcome.authorized && outcome.verdict === "PASS") {
     assertLegalFeatureStatusTransition(feature.status, "pass", "evaluator");
@@ -111,6 +113,15 @@ export function applyQualityGateVerdict(
         }
       ]
     });
+    for (const cmd of outcome.record.commands) {
+      emitRunEvent(repoRoot, cursor, "evaluator", "command_executed", cmd.status === "PASS" ? "ok" : "fail", {
+        timestamp: nowIso, command: cmd.command, exitCode: cmd.exitCode, evidenceRef: cleanReportPath
+      });
+    }
+    emitRunEvent(repoRoot, cursor, "evaluator", "quality_gate_verdict", "ok", {
+      timestamp: nowIso, evidenceRef: cleanReportPath, details: { verdict: "PASS", recordPath: cleanRecordPath, verdictKey }
+    });
+    emitRunEvent(repoRoot, cursor, "runtime", "run_completed", "ok", { timestamp: nowIso, evidenceRef: cleanReportPath });
     return { outcome, featureStatus: "pass", finalPhase: "completed", verdictKey };
   }
 
@@ -154,5 +165,18 @@ export function applyQualityGateVerdict(
 
   saveFeatureCatalog(repoRoot, catalog);
   saveRuntimeState(repoRoot, { ...state, updatedAt: nowIso, activeRun: updatedRun });
+  for (const cmd of outcome.record.commands) {
+    emitRunEvent(repoRoot, updatedRun, "evaluator", "command_executed", cmd.status === "PASS" ? "ok" : "fail", {
+      timestamp: nowIso, command: cmd.command, exitCode: cmd.exitCode, evidenceRef: cleanReportPath
+    });
+  }
+  emitRunEvent(repoRoot, updatedRun, "evaluator", "quality_gate_verdict", "fail", {
+    timestamp: nowIso, evidenceRef: cleanReportPath, details: { verdict: "FAIL", reasons: outcome.reasons, recordPath: cleanRecordPath }
+  });
+  if (exhausted) {
+    emitRunEvent(repoRoot, updatedRun, "runtime", "escalation", "escalated", {
+      timestamp: nowIso, errorCode: "ERR_RETRY_BUDGET_EXHAUSTED", details: { reason }
+    });
+  }
   return { outcome, featureStatus: "failed", finalPhase: targetPhase, verdictKey };
 }

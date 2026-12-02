@@ -744,13 +744,102 @@
         "Secrets and sensitive patterns are redacted before persistence",
         "Historical events archive separately from active startup context"
       ],
-      "status": "pending",
-      "evidencePath": null,
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-runtime-observability-iter-2.md",
+      "evidence": {
+        "iteration": 2,
+        "runId": "run-20261202020008-84b4a591",
+        "snapshotHash": "sha256:f9751e5663a0c048cb7ac773bdd8542ea77c9b66d2f0ee407551f0340e694e29",
+        "gitHead": "cacaba7ab4df30a6b2172cf8617db58b4337c3d4",
+        "files": [
+          "plans/runtime-observability.md",
+          "src/shared/redactor.ts",
+          "src/runtime/event-fs.ts",
+          "src/runtime/event-logger.ts",
+          "src/runtime/event-summary.ts",
+          "src/runtime/state-machine.ts",
+          "src/runtime/gate-applier.ts",
+          "src/runtime/recovery-coordinator.ts",
+          "src/runtime/review-orchestrator.ts",
+          "src/runtime/scope-guard.ts",
+          "src/cli/query-commands.ts",
+          "src/cli/commands.ts",
+          "src/cli/index.ts",
+          "tests/redactor.test.ts",
+          "tests/observability.test.ts",
+          "tests/observability-edge.test.ts",
+          ".harness/archive/loop-state-history-part-1.md"
+        ],
+        "iteration2Fixes": [
+          "Eliminated spread-order clobbering (timestamp:undefined), added pre-write isValidRuntimeEvent() & full optional-field validation, and moved event types into event-fs.ts (0 circular imports)",
+          "Fixed single escalationCount on maxIterations FAIL, propagated deterministic options.now + workspace lock in review-orchestrator, emitted completed recovery_action + run_completed on torn-PASS recovery, and rejected empty requestedRunId in buildObservabilitySummary()",
+          "Hardened redactor.ts for JSON-quoted secrets, escaped quotes, Authorization/Cookie/Set-Cookie headers, gh[pousr]_/sk_(live|test)_/eyI JWTs, truncated PEM blocks, Invalid Date, and Buffer/Uint8Array",
+          "Pre-validated ensureEventLogWritable() BEFORE persisting canonical state across state-machine/gate-applier/recovery/scope-guard, and added newline-safe merging in archiveCompletedRunEvents()",
+          "Instrumented command_executed events automatically inside gate-applier (every EvaluationRecord command) + recordCommandExecution(), and expanded tests to 52/52 across 17 suites"
+        ],
+        "tests": {
+          "newTestNames": [
+            "redacts API keys, headers, JWTs, PEM blocks (full & truncated), JSON strings, escaped quotes, and URI creds",
+            "redacts sensitive keys, handles circular graphs, Invalid Date, Error, Buffer/Uint8Array, and preserves benign fields",
+            "records full multi-iteration lifecycle with commands, monotonic clock, redaction, and accurate counts",
+            "archives completed logs with newline-safe merging, blocks active archival, and reads archived timelines",
+            "guards spread safety (timestamp:undefined), validates schema on write/read, and rejects empty requestedRunId",
+            "records single escalation count on maxIterations FAIL and completed phase on torn PASS recovery",
+            "keeps startFeature atomic on symlinked .harness/events/ and rejects archive/dangling symlinks"
+          ],
+          "total": "52/52 PASS across 17 suites"
+        },
+        "commands": [
+          {
+            "command": "npm run check",
+            "exitCode": 0,
+            "summary": "tsc --noEmit passed"
+          },
+          {
+            "command": "npm test",
+            "exitCode": 0,
+            "summary": "52/52 PASS across 17 suites"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 35 | Failed: 0"
+          },
+          {
+            "command": "bash tools/test-init.sh && bash tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "30/0 & 19/0 PASS"
+          },
+          {
+            "command": "node dist/src/cli/index.js verify --json",
+            "exitCode": 0,
+            "summary": "valid=true, activeFeatureId=runtime-observability, activePhase=awaiting_review"
+          },
+          {
+            "command": "node dist/src/cli/index.js events --json",
+            "exitCode": 0,
+            "summary": "activeRunId=run-20261202020008-84b4a591, eventCount=6, latestPhase=awaiting_review, finalOutcome=ok"
+          },
+          {
+            "command": "node dist/src/cli/index.js scope-check --json",
+            "exitCode": 0,
+            "summary": "inScope=true, violations=[]"
+          }
+        ]
+      },
+      "testedAt": "2026-12-02T02:23:32.525Z",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-02T02:30:23.908Z",
+      "loopIterations": 2,
+      "lastRunId": "run-20261202020008-84b4a591",
+      "snapshotHash": "sha256:f9751e5663a0c048cb7ac773bdd8542ea77c9b66d2f0ee407551f0340e694e29",
+      "evaluationRecordPath": "evaluations/evaluation-record-runtime-observability-iter-2.json",
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 3.78/5, Criteria 4 & 5 = 2/5 < 3, Evidence 4/5 SPECIFIC; V2 gate -> status=failed, phase=retrying; 5 blocking issues). Iteration 2 PASS (Avg 4.78/5, min 4/5, Evidence 5/5 SPECIFIC; V2 gate authorized -> status=pass, phase=completed, record=evaluations/evaluation-record-runtime-observability-iter-2.json): All 5 Iter 1 blocking issues and both technical non-blocking observations (type cycle & orchestrator lock) resolved and independently verified via npm check/build/test (52/52 across 17 suites), init.sh (27/0/1/0 read-only), audit-harness.sh (35/0), test-init.sh (30/0), test-audit-harness.sh (19/0), CLI verify (valid=true pre- and post-PASS), snapshot (sha256:f9751e5663a0c048cb7ac773bdd8542ea77c9b66d2f0ee407551f0340e694e29, 80 files, verbatim gitHead cacaba7ab4df30a6b2172cf8617db58b4337c3d4), events, scope-check (inScope=true, checkedFiles=25, violations=[]), static hygiene (119 files, 53 TS files <200 lines max 195, 0 CRLF, 0 any, 0 cycles, clean layers), and 10/10 independent adversarial probes in isolated temp dirs (spread safety/pre-write & optional-field schema, single escalationCount across all 3 exhaustion paths, monotonic orchestrator clock + lock contention, torn-PASS & pending-PASS recovery timelines, empty/traversal runId rejection, 22-pattern deep redactor + Invalid Date/Buffer/Uint8Array/DataView/circular/diamond, atomic pre-write symlink containment across mutators, newline-safe multi-merge & archive symlink rejection, command_executed on gate + recordCommandExecution() with secret redaction, 10/10 CLI events flag matrix). 6 minor non-blocking observations noted in evaluations/evaluation-report-runtime-observability-iter-2.md."
     },
     {
       "id": "lifecycle-e2e-testing",
