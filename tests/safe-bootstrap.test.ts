@@ -149,7 +149,9 @@ describe("SafeBootstrapVerification", () => {
     const dir = createHarnessFixture("harness-boot-crlf-");
     try {
       fs.writeFileSync(path.join(dir, "init.sh"), "#!/usr/bin/env bash\r\nexit 0\r\n", { encoding: "utf8", mode: 0o755 });
-      fs.writeFileSync(path.join(dir, "tools", "audit-harness.sh"), "echo no-shebang\n", { encoding: "utf8", mode: 0o644 });
+      const auditScript = path.join(dir, "tools", "audit-harness.sh");
+      fs.writeFileSync(auditScript, "echo no-shebang\n", { encoding: "utf8", mode: 0o644 });
+      if (process.platform !== "win32") fs.chmodSync(auditScript, 0o644);
       fs.writeFileSync(
         path.join(dir, "package.json"),
         JSON.stringify({ name: "pkg", scripts: { check: "tsc --noEmit", test: "node --test", lint: "eslint ." } }),
