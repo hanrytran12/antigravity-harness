@@ -30,6 +30,7 @@ const USAGE = [
   "  scope-check [--files a,b]           Validate changed files against active feature scope",
   "  scope-approve --file <p> --reason <t> Record explicit human approval for material scope expansion",
   "  events [--run <id>] [--archive]     Inspect reconstructed event timeline or archive completed logs",
+  "  scaffold [dir] [--name <p>] [--force] Scaffold Harness V2 into a new or existing project",
   "  verify                              Validate canonical state integrity and invariants"
 ].join("\n");
 
@@ -76,8 +77,11 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       flags.persist = "true";
     } else if (token === "--archive") {
       flags.archive = "true";
+    } else if (token === "--force") {
+      flags.force = "true";
     } else if (
       token === "--root" ||
+      token === "--name" ||
       token === "--reason" ||
       token === "--snapshot" ||
       token === "--files" ||

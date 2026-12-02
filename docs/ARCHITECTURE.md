@@ -26,7 +26,8 @@
 |    review-orchestrator.ts, bootstrap-verifier.ts,             |
 |    bootstrap-helpers.ts, context-planner.ts, scope-guard.ts,  |
 |    scope-helpers.ts, event-fs.ts, event-logger.ts,            |
-|    event-summary.ts                                           |
+|    event-summary.ts, project-scaffolder.ts,                   |
+|    scaffold-helpers.ts, scaffold-templates.ts                 |
 +---------------------------------------------------------------+
                                |
                                v

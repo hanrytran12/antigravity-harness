@@ -34,10 +34,29 @@ resolve_node_path() {
   if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
 }
 
+is_harness_repo() {
+  local d="$1"
+  [[ -f "$d/dist/src/cli/index.js" && -f "$d/dist/src/runtime/state-machine.js" && -f "$d/dist/src/runtime/quality-gate.js" && -f "$d/package.json" ]] \
+    && node -e 'const p=JSON.parse(require("fs").readFileSync(0,"utf8")); process.exit(p&&p.name==="antigravity-harness"?0:1)' < "$d/package.json" 2>/dev/null
+}
+
 resolve_cli_entry() {
-  if [[ -f "$TARGET_DIR/dist/src/cli/index.js" ]]; then printf '%s\n' "$TARGET_DIR/dist/src/cli/index.js"
-  elif [[ -f "$HARNESS_ROOT/dist/src/cli/index.js" ]]; then printf '%s\n' "$HARNESS_ROOT/dist/src/cli/index.js"
+  local p resolved=""
+  for p in "$TARGET_DIR/node_modules/antigravity-harness" "$HARNESS_ROOT/node_modules/antigravity-harness"; do
+    if is_harness_repo "$p"; then printf '%s\n' "$p/dist/src/cli/index.js"; return 0; fi
+  done
+  if command -v node >/dev/null 2>&1; then
+    resolved="$(node -e 'try{const fs=require("fs"),path=require("path"),r=require("module").createRequire(path.join(process.argv[1],"package.json")),pkg=r.resolve("antigravity-harness/package.json"),d=path.dirname(pkg),m=JSON.parse(fs.readFileSync(pkg,"utf8")); if(m&&m.name==="antigravity-harness"&&fs.existsSync(path.join(d,"dist/src/cli/index.js"))&&fs.existsSync(path.join(d,"dist/src/runtime/state-machine.js"))&&fs.existsSync(path.join(d,"dist/src/runtime/quality-gate.js"))) console.log(path.join(d,"dist/src/cli/index.js"));}catch{}' "$(resolve_node_path "$TARGET_DIR")" 2>/dev/null || true)"
+    if [[ -n "$resolved" && -f "$resolved" ]]; then printf '%s\n' "$resolved"; return 0; fi
   fi
+  for p in "$TARGET_DIR" "$HARNESS_ROOT"; do
+    if is_harness_repo "$p"; then printf '%s\n' "$p/dist/src/cli/index.js"; return 0; fi
+  done
+}
+
+has_pkg_script() {
+  local name="$1" pkg="$TARGET_DIR/package.json"
+  [[ -f "$pkg" ]] && node -e 'const p=JSON.parse(require("fs").readFileSync(0,"utf8")); const v=p&&typeof p==="object"&&!Array.isArray(p)&&p.scripts&&typeof p.scripts[process.argv[1]]==="string"?p.scripts[process.argv[1]].trim():""; process.exit(v?0:1)' "$name" < "$pkg" 2>/dev/null
 }
 
 find_py_yaml() {
@@ -139,7 +158,7 @@ run_state_checks() {
     else fail "audit-harness.sh failed"; printf '%s\n' "$out" >&2; fi
   else fail "Missing tools/audit-harness.sh"; fi
   cli_entry="$(resolve_cli_entry)"
-  if [[ -z "$cli_entry" ]]; then fail "Built harness CLI not found (run npm run build first)"
+  if [[ -z "$cli_entry" ]]; then fail "Built harness CLI not found (run npm run build or install antigravity-harness)"
   else
     node_cli="$(resolve_node_path "$cli_entry")"; node_target="$(resolve_node_path "$TARGET_DIR")"
     if out="$(node "$node_cli" verify --root "$node_target" --json 2>&1)"; then
@@ -152,9 +171,9 @@ run_full_pipeline() {
   run_static_checks
   echo "=== CI Mandatory Build, Test & Bootstrap Pipeline ==="
   run_gate "npm run check" npm run check
-  run_gate "npm run build" npm run build
+  if has_pkg_script "build"; then run_gate "npm run build" npm run build; fi
   run_gate "npm test" npm test
-  run_gate "npm run test:e2e" npm run test:e2e
+  if has_pkg_script "test:e2e"; then run_gate "npm run test:e2e" npm run test:e2e; fi
   run_gate "bash init.sh" bash init.sh
   local cli_entry node_cli node_target
   cli_entry="$(resolve_cli_entry)"
@@ -163,8 +182,8 @@ run_full_pipeline() {
     node_cli="$(resolve_node_path "$cli_entry")"; node_target="$(resolve_node_path "$TARGET_DIR")"
     run_gate "harness bootstrap --verify-only" node "$node_cli" bootstrap --root "$node_target" --verify-only --json
   fi
-  run_gate "bash tools/test-init.sh" bash tools/test-init.sh
-  run_gate "bash tools/test-audit-harness.sh" bash tools/test-audit-harness.sh
+  if [[ -f "$TARGET_DIR/tools/test-init.sh" ]]; then run_gate "bash tools/test-init.sh" bash tools/test-init.sh; fi
+  if [[ -f "$TARGET_DIR/tools/test-audit-harness.sh" ]]; then run_gate "bash tools/test-audit-harness.sh" bash tools/test-audit-harness.sh; fi
   run_state_checks
 }
 

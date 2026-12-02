@@ -143,7 +143,7 @@ describe("HarnessV2ScaffoldAndDocsAudit", () => {
     }
   });
 
-  it("verifies doc alignment, <200 lines, pure LF, all 16 CLI commands, all 14 phases, event schema, and quality-document score parity", () => {
+  it("verifies doc alignment, <200 lines, pure LF, all 17 CLI commands, all 14 phases, event schema, and quality-document score parity", () => {
     const docs = [
       "README.md", "AGENTS.md", "ANTIGRAVITY.md", "maker-prompt.md", "checker-prompt.md",
       "evaluator-rubric.md", "quality-document.md", "clean-state-checklist.md", "progress.md",
@@ -160,7 +160,7 @@ describe("HarnessV2ScaffoldAndDocsAudit", () => {
     const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
     for (const cmd of [
       "status", "start", "transition", "submit", "snapshot", "capabilities", "handoff",
-      "gate", "resume", "recover", "bootstrap", "context", "scope-check", "scope-approve", "events", "verify"
+      "gate", "resume", "recover", "bootstrap", "context", "scope-check", "scope-approve", "events", "scaffold", "verify"
     ]) assert.ok(readme.includes(`\`${cmd}`), `README.md missing CLI command: ${cmd}`);
     assert.match(readme, /package-lock\.json/);
     assert.match(readme, /Not Cryptographic Isolation/i);
