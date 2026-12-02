@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { buildCheckerInputPacket, detectAntigravityCapabilities } from "../adapters/antigravity-adapter.js";
 import { isExecutionPhase } from "../domain/transitions.js";
+import { runBootstrapVerification } from "../runtime/bootstrap-verifier.js";
 import { RecoveryCoordinator } from "../runtime/recovery-coordinator.js";
 import { RuntimeController } from "../runtime/state-machine.js";
 import { loadFeatureCatalog } from "../runtime/state-store.js";
@@ -18,6 +19,9 @@ export interface DispatchInput {
 
 export function dispatchCliCommand(input: DispatchInput): { readonly exitCode: number; readonly payload: unknown } {
   const { command, arg1, extra, root, flags } = input;
+  if (command !== "bootstrap" && (flags.setup === "true" || flags["verify-only"] === "true")) {
+    throw new HarnessError("ERR_CLI_USAGE", `Flags --setup / --verify-only are only valid for 'bootstrap', not '${command}'`);
+  }
   const controller = new RuntimeController(root);
   const recovery = new RecoveryCoordinator(root);
 
@@ -89,6 +93,15 @@ export function dispatchCliCommand(input: DispatchInput): { readonly exitCode: n
       const report = recovery.recoverAndResume();
       const ok = report.action !== "artifact_invalid" && report.action !== "await_human_escalation";
       return { exitCode: ok ? 0 : 1, payload: { ok, data: report } };
+    }
+    case "bootstrap": {
+      assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
+      if (flags.setup === "true" && flags["verify-only"] === "true") {
+        throw new HarnessError("ERR_CLI_USAGE", "Cannot combine --setup and --verify-only");
+      }
+      const mode = flags.setup === "true" ? "setup" : "verify";
+      const report = runBootstrapVerification(root, { mode });
+      return { exitCode: report.ok ? 0 : 1, payload: { ok: report.ok, data: report } };
     }
     case "verify": {
       assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);

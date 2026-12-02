@@ -171,6 +171,20 @@ EOF
 run_case "test_pass_missing_evidence_report_fails" 1 "[FAIL] Passed feature missing verifiedBy='evaluator' or report file" \
   bash "$AUDIT_SCRIPT" "$FX_NO_REPORT"
 
+# 18-19. [6/6] Windows drive-letter & untrimmed evidencePath fail identically across Node and Python
+FX_DRIVE="$TMP_ROOT/drive-path"
+create_valid_fixture "$FX_DRIVE"
+printf '{"project":"fixture","features":[{"id":"f1","name":"F1","status":"pass","verifiedBy":"evaluator","evidencePath":"C:/Windows/win.ini"}]}\n' > "$FX_DRIVE/feature_list.json"
+run_case "test_pass_windows_drive_letter_evidence_fails" 1 "[FAIL] Passed feature missing verifiedBy='evaluator' or report file" \
+  bash "$AUDIT_SCRIPT" "$FX_DRIVE"
+
+FX_TRIM="$TMP_ROOT/untrimmed-path"
+create_valid_fixture "$FX_TRIM"
+printf '# Report\n' > "$FX_TRIM/evaluations/r.md"
+printf '{"project":"fixture","features":[{"id":"f1","name":"F1","status":"pass","verifiedBy":"evaluator","evidencePath":" evaluations/r.md "}]}\n' > "$FX_TRIM/feature_list.json"
+run_case "test_pass_untrimmed_evidence_path_fails" 1 "[FAIL] Passed feature missing verifiedBy='evaluator' or report file" \
+  bash "$AUDIT_SCRIPT" "$FX_TRIM"
+
 echo ""
 echo "=== Test Summary ==="
 echo "Passed: $TESTS_PASSED | Failed: $TESTS_FAILED"

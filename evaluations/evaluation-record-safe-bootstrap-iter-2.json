@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "safe-bootstrap",
+  "runId": "run-20261201142628-493e5769",
+  "iteration": 2,
+  "iterationId": "safe-bootstrap-iter-2",
+  "evaluatedAt": "2026-12-02T01:26:23.454Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "PASS",
+  "snapshotHash": "sha256:2a210dd4db0459f2d3813577101ca559ce3b577b8eec3935001f8e83f96a0e0a",
+  "gitHead": "e8ae66555eae4b991c93059e5c7d565eee0310ea",
+  "reportPath": "evaluations/evaluation-report-safe-bootstrap-iter-2.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 5,
+    "documentationQuality": 5,
+    "stateManagement": 5,
+    "verificationMechanisms": 5,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 5
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 39 | suites 12 | pass 39 | fail 0 (SafeBootstrapVerification 4/4 PASS)"
+    },
+    {
+      "command": "bash -n init.sh && bash -n tools/test-init.sh && bash -n tools/audit-harness.sh && bash -n tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "shell syntax OK across all 4 scripts"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0 (read-only verify; zero npm install)"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified on both Node and true Python 3.11.9 fallback)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 30 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 19 | Failed: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: safe-bootstrap, activePhase: awaiting_review, pending: 5, pending-review: 1, failed: 0, pass: 7"
+    },
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:2a210dd4db0459f2d3813577101ca559ce3b577b8eec3935001f8e83f96a0e0a (64 files, gitHead e8ae66555eae4b991c93059e5c7d565eee0310ea)"
+    },
+    {
+      "command": "node dist/src/cli/index.js bootstrap --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "ok: true, mode: verify, counts: { pass: 27, fail: 0, skip: 1, na: 0 } (exact 1-to-1 parity with init.sh; --verify-only identical)"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [],
+    "nonBlocking": [
+      "tools/audit-harness.sh L51-61 validate_json() checks syntax only for [2/6] State (while [4/6] and [6/6] fail closed on non-object feature_list.json across Node and Python); matching init.sh top-level object validation would tighten [2/6] messaging.",
+      "src/runtime/bootstrap-helpers.ts L16-17 defaultCommandRunner returns exitCode: res.status ?? 1; appending res.error?.message when res.error is set would improve diagnostics if npm is absent from PATH.",
+      "tools/test-audit-harness.sh is 192 lines (8 lines under the 200-line ceiling); keep compact if adding further audit tests in later features.",
+      "clean-state-checklist.md still references Feature 4 (runtime-recovery) and should be refreshed by Generator during Step 9 post-PASS handoff."
+    ]
+  }
+}

@@ -25,6 +25,7 @@ const USAGE = [
   "  gate <evaluation-record.json>       Verify bound evaluation record and apply quality gate verdict",
   "  resume                              Recover stale lock if present and inspect resumable state",
   "  recover                             Idempotently recover interrupted transactions and checkpoints",
+  "  bootstrap [--setup|--verify-only]   Run safe read-only verification or explicit lockfile setup",
   "  verify                              Validate canonical state integrity and invariants"
 ].join("\n");
 
@@ -63,6 +64,10 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       help = true;
     } else if (token === "--json") {
       json = true;
+    } else if (token === "--setup") {
+      flags.setup = "true";
+    } else if (token === "--verify-only") {
+      flags["verify-only"] = "true";
     } else if (
       token === "--root" ||
       token === "--reason" ||

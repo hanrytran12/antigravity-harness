@@ -4,10 +4,10 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: runtime-recovery
-- Name: Retry, Recovery & Resume
+- ID: safe-bootstrap
+- Name: Safe Bootstrap & Verification
 - Status (pending/pending-review/pass/failed): pass
-- Active Role: generator (Iteration 2 PASS via V2 gate; ready for Step 9 handoff & commit)
+- Active Role: generator (Iteration 2 PASS via V2 quality gate; runId=run-20261201142628-493e5769 completed — awaiting Step 9 handoff & commit)
 
 ## Iteration History
 
@@ -128,5 +128,23 @@
 - Issues: None (Blocking: 0; Avg 4.78/5, min score 4, Evidence 5; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 4 minor non-blocking observations noted in report)
 - Fixes applied: Resolved all 5 Iteration 1 blocking issues + all 4 technical non-blocking observations (torn PASS/FAIL/submit reconciler + `verifyActiveRunConsistency`, fail-closed repeat `recover` + `MAKER_LOCKED_SOURCES` `recovering` guard, `pre_submit` checkpoint + validated configurable budgets/CLI flags, `resolveEvaluationRoot`/`SAFE_FEATURE_ID_RE`/`assertSafeRelativePath` containment in `recoverRunTransaction`, aligned `maxInfraRetries` semantics, `isValidRuntimeState` validation, decoupled orchestrator + `lockOptions`, `recovery`/`post_gate` checkpoints, and 35/35 tests across 11 suites).
 
+### safe-bootstrap — Iteration 1
+- Started at: 2026-12-01T21:26:28+07:00
+- Generator finished at: 2026-12-02T08:04:28+07:00
+- Evaluator finished at: 2026-12-02T08:12:03+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-safe-bootstrap-iter-1.md](evaluations/evaluation-report-safe-bootstrap-iter-1.md) (record: `evaluations/evaluation-record-safe-bootstrap-iter-1.json`)
+- Issues: Avg 4.00/5 (Criterion 5 = 2/5 < 3, Evidence = 3/5 < 4 automatic FAIL; V2 gate -> `status=failed`, `phase=retrying`). 4 blocking issues: (1) fabricated `gitHead` suffix in `evaluation-request.md` L8 (`e8ae665643b12c...` vs real `e8ae66555eae4b...`) & inaccurate object-validation claim on `init.sh` L15; (2) `init.sh` L55-74 `validate_json()` accepts non-object JSON (`[]`/`null`/`123`), failing open (`exit 0`) on non-object `feature_list.json` and logging `[OK]`/`[N/A]` on non-object `package.json`; (3) `bootstrap-verifier.ts` L115-124 executes `npm ci` when `runCommands: false` and L69-77 omits script executable-bit check; (4) `tools/audit-harness.sh` L73/L89 trims `evidencePath` in Node (passing `" evaluations/r.md "`) but not Python, and tests omit drive-letter rejection, CLI `--setup`, non-object JSON, `npm-shrinkwrap.json`, `npm ci` failure, `--verify-only` positive path, and `test_missing_audit_script_fails`. 4 non-blocking observations noted in report.
+- Fixes applied: Separated read-only `init.sh` (181 lines) from explicit lockfile-based `--setup` (`npm ci`), enforced fail-closed mandatory `check`/`test` & distinct `PASS`/`FAIL`/`SKIP`/`N/A`, fixed Node/Python Windows drive-letter parity in `audit-harness.sh`, upgraded `tools/test-init.sh` (24/24 PASS), added `src/runtime/bootstrap-verifier.ts` + CLI `bootstrap [--setup]` + `tests/safe-bootstrap.test.ts` (39/39 PASS).
+
+### safe-bootstrap — Iteration 2
+- Started at: 2026-12-02T08:14:29+07:00
+- Generator finished at: 2026-12-02T08:18:07+07:00
+- Evaluator finished at: 2026-12-02T08:26:23+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-safe-bootstrap-iter-2.md](evaluations/evaluation-report-safe-bootstrap-iter-2.md) (record: `evaluations/evaluation-record-safe-bootstrap-iter-2.json`)
+- Issues: None (Blocking: 0; Avg 4.89/5, min score 4, Evidence 5; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 4 minor non-blocking observations noted in report)
+- Fixes applied: Fixed all 4 Iter 1 blocking issues + 3 technical non-blocking items (JSON object enforcement across Node/jq/Python in `init.sh`, decomposed `bootstrap-helpers.ts` + `bootstrap-verifier.ts` with `runCommands:false` setup guard, `script:*:exec` check, immediate `dir:root` check, CLI `--setup`/`--verify-only` flag scoping, `audit-harness.sh` untrimmed-path Node/Python parity, verbatim `gitHead`, and expanded 30/30 `test-init.sh` + 19/19 `test-audit-harness.sh` + 39/39 unit tests).
+
 ## Next Action
-- Ready for next pending feature (`safe-bootstrap`) via `harness start safe-bootstrap` (`runtime-recovery` PASS & committed cleanly).
+- Ready for next pending feature (`context-planning-management`) via `harness start context-planning-management` (`safe-bootstrap` PASS & committed cleanly).

@@ -102,3 +102,8 @@
 - **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 2 Avg `4.78 / 5.00`, live V2 `harness gate` PASS, report `evaluations/evaluation-report-runtime-recovery-iter-2.md` & record `evaluation-record-runtime-recovery-iter-2.json`).
 - **Delivered**: `RecoveryCoordinator`, `recoverRunTransaction()`, `recovery-reconciler.ts` (torn PASS/FAIL/submit reconciliation), `runBoundedReviewCycle()`, validated configurable retry budgets (`maxIterations`, `maxSelfVerifyRetries`, `maxInfraRetries`), `pre_submit`/`pre_checker`/`post_checker`/`post_gate`/`recovery` checkpoints, duplicate-verdict prevention (`appliedVerdictKeys`), `recovering` phase lock + fail-closed repeat recovery, path/symlink containment, decomposed CLI (`src/cli/commands.ts` + `harness recover`), and 35/35 unit tests across 11 suites.
 - **Next**: Feature 5 (`safe-bootstrap`).
+
+## Feature 5 (`safe-bootstrap`) - 2026-12-02
+- **Status**: `pass` (`verifiedBy = "evaluator"`, Iter 2 Avg `4.89 / 5.00`, live V2 `harness gate` PASS, report `evaluations/evaluation-report-safe-bootstrap-iter-2.md` & record `evaluation-record-safe-bootstrap-iter-2.json`).
+- **Delivered**: Read-only default `init.sh` (181 lines) separated from explicit lockfile-only `--setup` (`npm ci`), fail-closed mandatory `check`/`test` & top-level JSON-object enforcement across Node/jq/Python, distinct `PASS`/`FAIL`/`SKIP`/`N/A` counts, `src/runtime/bootstrap-helpers.ts` + `bootstrap-verifier.ts` + CLI `bootstrap [--setup|--verify-only]` (1-to-1 parity with `init.sh`), `audit-harness.sh` Node/Python drive-letter & whitespace parity, `30/30` `test-init.sh`, `19/19` `test-audit-harness.sh`, and `39/39` unit tests across 12 suites.
+- **Next**: Feature 6 (`context-planning-management`).

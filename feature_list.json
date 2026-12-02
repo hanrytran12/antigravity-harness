@@ -554,13 +554,78 @@
         "Missing mandatory verification commands fail closed; PASS/FAIL/SKIP/N/A are distinct",
         "Cross-platform shell compatibility (Windows Git Bash, Linux, macOS) and LF endings maintained"
       ],
-      "status": "pending",
-      "evidencePath": null,
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-safe-bootstrap-iter-2.md",
+      "evidence": {
+        "iteration": 2,
+        "runId": "run-20261201142628-493e5769",
+        "snapshotHash": "sha256:2a210dd4db0459f2d3813577101ca559ce3b577b8eec3935001f8e83f96a0e0a",
+        "gitHead": "e8ae66555eae4b991c93059e5c7d565eee0310ea",
+        "files": [
+          "plans/safe-bootstrap.md",
+          "init.sh",
+          "tools/test-init.sh",
+          "tools/audit-harness.sh",
+          "tools/test-audit-harness.sh",
+          "src/runtime/bootstrap-helpers.ts",
+          "src/runtime/bootstrap-verifier.ts",
+          "src/cli/commands.ts",
+          "src/cli/index.ts",
+          "tests/safe-bootstrap.test.ts"
+        ],
+        "iteration2Fixes": [
+          "Verified verbatim gitHead (e8ae66555eae4b991c93059e5c7d565eee0310ea) from git rev-parse HEAD & harness snapshot --json",
+          "Upgraded init.sh validate_json()/check_json_file() across Node, jq, and Python to require top-level JSON objects (rejecting []/null/123/strings cleanly)",
+          "Decomposed bootstrap-helpers.ts (85 lines) + bootstrap-verifier.ts (178 lines), guarded setup npm ci behind runCommands (zero runner calls when false), added script:*:exec check & immediate dir:root check",
+          "Scoped CLI --setup/--verify-only strictly to bootstrap (rejecting conflicts & non-bootstrap commands)",
+          "Fixed tools/audit-harness.sh L73/L89 untrimmed evidencePath Node/Python parity and expanded test suites (30/30 test-init.sh, 19/19 test-audit-harness.sh, 39/39 unit tests)"
+        ],
+        "commands": [
+          {
+            "command": "npm run check",
+            "exitCode": 0,
+            "summary": "tsc --noEmit passed"
+          },
+          {
+            "command": "npm test",
+            "exitCode": 0,
+            "summary": "39/39 PASS across 12 suites"
+          },
+          {
+            "command": "bash -n init.sh && bash -n tools/test-init.sh && bash -n tools/audit-harness.sh && bash -n tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "shell syntax OK"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 35 | Failed: 0"
+          },
+          {
+            "command": "bash tools/test-init.sh && bash tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "30/0 & 19/0 PASS"
+          },
+          {
+            "command": "node dist/src/cli/index.js verify --json",
+            "exitCode": 0,
+            "summary": "valid=true, issues=[], activeFeatureId=safe-bootstrap, activePhase=awaiting_review"
+          }
+        ]
+      },
+      "testedAt": "2026-12-02T01:18:07.621Z",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-02T01:26:23.454Z",
+      "loopIterations": 2,
+      "lastRunId": "run-20261201142628-493e5769",
+      "snapshotHash": "sha256:2a210dd4db0459f2d3813577101ca559ce3b577b8eec3935001f8e83f96a0e0a",
+      "evaluationRecordPath": "evaluations/evaluation-record-safe-bootstrap-iter-2.json",
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 4.00/5, Criterion 5 = 2/5 < 3, Evidence = 3/5 < 4 automatic FAIL; V2 gate -> status=failed, phase=retrying; 4 blocking issues). Iteration 2 PASS (Avg 4.89/5, min 4/5, Evidence 5/5; V2 gate authorized -> status=pass, phase=completed, record=evaluations/evaluation-record-safe-bootstrap-iter-2.json): All 4 Iter 1 blocking issues and all 3 technical non-blocking observations resolved and independently verified via npm check/build/test (39/39 across 12 suites), bash -n (4 scripts), init.sh (27/0/1/0 read-only), audit-harness.sh (35/0 on Node & true Python 3.11.9 fallback), test-init.sh (30/0), test-audit-harness.sh (19/0), CLI verify (valid=true pre- and post-PASS), snapshot (sha256:2a210dd4db0459f2d3813577101ca559ce3b577b8eec3935001f8e83f96a0e0a, 64 files, verbatim gitHead e8ae66555eae4b991c93059e5c7d565eee0310ea, invariant), bootstrap & bootstrap --verify-only (27/0/1/0 exact parity with init.sh), static hygiene (89 files, all 39 TS files & scripts <200 lines max 195, 0 CRLF, 100755 .sh, 0 layer violations/cycles), and 22/22 independent Node & shell adversarial probes. 4 minor non-blocking observations noted in evaluations/evaluation-report-safe-bootstrap-iter-2.md."
     },
     {
       "id": "context-planning-management",

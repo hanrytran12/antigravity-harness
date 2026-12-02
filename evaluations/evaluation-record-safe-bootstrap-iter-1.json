@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "safe-bootstrap",
+  "runId": "run-20261201142628-493e5769",
+  "iteration": 1,
+  "iterationId": "safe-bootstrap-iter-1",
+  "evaluatedAt": "2026-12-02T01:12:03.433Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "FAIL",
+  "snapshotHash": "sha256:5623c90399511ee88a328dfb45fc59d3f0bfab38e00cac83a687dca297c62e1e",
+  "gitHead": "e8ae66555eae4b991c93059e5c7d565eee0310ea",
+  "reportPath": "evaluations/evaluation-report-safe-bootstrap-iter-1.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 4,
+    "documentationQuality": 4,
+    "stateManagement": 4,
+    "verificationMechanisms": 2,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 3
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 39 | suites 12 | pass 39 | fail 0"
+    },
+    {
+      "command": "bash -n init.sh && bash -n tools/test-init.sh && bash -n tools/audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "shell syntax OK across init.sh, tools/test-init.sh, and tools/audit-harness.sh"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0 (read-only verify; zero npm install)"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified on both Node and Python fallback)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 24 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 17 | Failed: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: safe-bootstrap, activePhase: awaiting_review, pending: 5, pending-review: 1, failed: 0, pass: 7"
+    },
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:5623c90399511ee88a328dfb45fc59d3f0bfab38e00cac83a687dca297c62e1e (63 files, gitHead e8ae66555eae4b991c93059e5c7d565eee0310ea)"
+    },
+    {
+      "command": "node dist/src/cli/index.js bootstrap --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "ok: true, mode: verify, counts: { pass: 25, fail: 0, skip: 1, na: 0 }"
+    }
+  ],
+  "automaticFailReasons": [
+    "Evidence Quality score 3 < 4: fabricated gitHead SHA suffix in evaluation-request.md L8 (e8ae665643b12c462003a2bc74566037273b27e4 vs actual e8ae66555eae4b991c93059e5c7d565eee0310ea) and inaccurate JSON object-validation claim for init.sh in evaluation-request.md L15"
+  ],
+  "issues": {
+    "blocking": [
+      "Fabricated gitHead in evaluation-request.md L8 (e8ae665643b12c462003a2bc74566037273b27e4 vs real git rev-parse HEAD e8ae66555eae4b991c93059e5c7d565eee0310ea) and inaccurate claim in evaluation-request.md L15 that init.sh enforces JSON object validation.",
+      "init.sh L55-74 validate_json() accepts non-object JSON ([], null, 123, string): feature_list.json containing []/null/123 exits 0 (PASSED) on both Node and Python while harness bootstrap fails closed (exit 1); package.json containing []/null/123 prints [OK] package.json is valid JSON and [N/A] No dependencies declared before falling through, diverging from src/runtime/bootstrap-verifier.ts L104-108.",
+      "src/runtime/bootstrap-verifier.ts L115-124 executes mutating npm ci in setup mode even when runCommands: false is explicitly set (also hidden in tests/safe-bootstrap.test.ts L111), and L69-77 omits script executable-bit verification (script:*:exec), breaking cross-platform parity with init.sh L45.",
+      "tools/audit-harness.sh L73 (Node) trims evidencePath and passes untrimmed ' evaluations/r.md ' (rc=0) while L89 (Python) fails (rc=1) and path-guard.ts rejects untrimmed paths; zero tests cover the new audit-harness.sh drive-letter rejection, CLI bootstrap --setup, non-object JSON, npm-shrinkwrap.json, npm ci failure, --verify-only positive path, or missing tools/audit-harness.sh (dropped test_missing_audit_script_fails)."
+    ],
+    "nonBlocking": [
+      "Tight <200-line headroom in src/runtime/bootstrap-verifier.ts (197 lines); decompose helper/Node checks into a companion module before adding Iteration 2 fixes.",
+      "src/cli/index.ts L67-68 accepts --setup globally on unrelated commands (harness status --setup exits 0) and does not support --verify-only with conflict checking like init.sh.",
+      "src/runtime/bootstrap-verifier.ts L42-50 could return an immediate dir:root FAIL check when repoRoot does not exist instead of 20 missing-file errors plus node:project N/A.",
+      "clean-state-checklist.md still references Feature 4 (runtime-recovery, 35 unit tests, 16 init tests); update during Step 9 post-PASS handoff."
+    ]
+  }
+}

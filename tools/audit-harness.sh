@@ -70,11 +70,11 @@ if(!Array.isArray(fl)||!fl.length)process.exit(1);
 const st=new Set(["pending","pending-review","failed","pass"]),ids=new Set();
 if(m==="schema")process.exit(fl.every(f=>f&&typeof f==="object"&&typeof f.id==="string"&&f.id.trim()&&!ids.has(f.id)&&ids.add(f.id)&&typeof f.name==="string"&&f.name.trim()&&st.has(f.status))?0:1);
 if(m==="single_review")process.exit(fl.filter(f=>f&&f.status==="pending-review").length<=1?0:1);
-if(m==="pass_integrity")process.exit(fl.every(f=>{if(!f||f.status!=="pass")return true;const ep=typeof f.evidencePath==="string"?f.evidencePath.trim():"";return f.verifiedBy==="evaluator"&&ep&&!ep.startsWith("/")&&!ep.includes("\\")&&!ep.split("/").includes("..")&&fs.existsSync(path.join(r,ep))&&fs.statSync(path.join(r,ep)).isFile();})?0:1);
+if(m==="pass_integrity")process.exit(fl.every(f=>{if(!f||f.status!=="pass")return true;const ep=typeof f.evidencePath==="string"?f.evidencePath:"";return f.verifiedBy==="evaluator"&&ep.length>0&&ep===ep.trim()&&!ep.startsWith("/")&&!/^[A-Za-z]:/.test(ep)&&!ep.includes("\\")&&!ep.split("/").includes("..")&&fs.existsSync(path.join(r,ep))&&fs.statSync(path.join(r,ep)).isFile();})?0:1);
 process.exit(1);' "$mode" "$TARGET_DIR" < "$file" >/dev/null 2>&1
   elif py_bin="$(find_python)" && [[ -n "$py_bin" ]]; then
     "$py_bin" -c '
-import json,os,sys
+import json,os,re,sys
 d=json.load(sys.stdin); m,r=sys.argv[1],sys.argv[2]; fl=d.get("features")
 if not isinstance(fl,list) or not fl: sys.exit(1)
 st={"pending","pending-review","failed","pass"}; ids=set()
@@ -86,7 +86,7 @@ if m=="pass_integrity":
   for f in fl:
     if isinstance(f,dict) and f.get("status")=="pass":
       ep=f.get("evidencePath")
-      if f.get("verifiedBy")!="evaluator" or not isinstance(ep,str) or not ep.strip() or ep.startswith("/") or "\\" in ep or ".." in ep.split("/") or not os.path.isfile(os.path.join(r,ep)): sys.exit(1)
+      if f.get("verifiedBy")!="evaluator" or not isinstance(ep,str) or not ep or ep!=ep.strip() or ep.startswith("/") or re.match(r"^[A-Za-z]:",ep) or "\\" in ep or ".." in ep.split("/") or not os.path.isfile(os.path.join(r,ep)): sys.exit(1)
   sys.exit(0)
 sys.exit(1)' "$mode" "$TARGET_DIR" < "$file" >/dev/null 2>&1
   else
