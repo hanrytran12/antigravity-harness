@@ -112,9 +112,18 @@ describe("CIQualityEnforcement", () => {
       assert.notEqual(rCrTs.status, 0); assert.match(rCrTs.stdout, /CRLF line endings in src\/index\.ts/);
       fs.writeFileSync(path.join(dir, "src", "index.ts"), "export const x = 1;\n", "utf8");
 
+      fs.writeFileSync(wf, origWf.replace(/\n/g, "\r\n"), "utf8");
+      const rCrWf = runBashInWorkspace(REPO_ROOT, ["tools/ci-verify.sh", "--static", dir]);
+      assert.notEqual(rCrWf.status, 0); assert.match(rCrWf.stdout, /CRLF line endings in \.github\/workflows\/harness-ci\.yml/);
+
+      // Explicit literal `continue-on-error: false` is permitted; any non-false value (including `${{ true }}`) is rejected
+      fs.writeFileSync(wf, `${origWf}\n      - name: StrictStep\n        continue-on-error: false\n        run: exit 0\n`, "utf8");
+      assert.equal(runBashInWorkspace(REPO_ROOT, ["tools/ci-verify.sh", "--static", dir]).status, 0);
+
       for (const bad of [
         `${origWf}\n      - name: B1\n        continue-on-error: True\n        run: exit 1\n`,
         `${origWf}\n      - name: B2\n        continue-on-error: "true"\n        run: exit 1\n`,
+        `${origWf}\n      - name: B3\n        continue-on-error: \${{ true }}\n        run: exit 1\n`,
         "name: Broken\non: push\njobs:\n  bad_tab: [unclosed\n"
       ]) {
         fs.writeFileSync(wf, bad, "utf8");

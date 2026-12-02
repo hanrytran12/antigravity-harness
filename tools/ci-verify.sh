@@ -72,8 +72,8 @@ if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict) or not doc
 def walk(n):
     if isinstance(n, dict):
         for k, v in n.items():
-            if str(k).lower() == "continue-on-error" and (v is True or str(v).strip().lower() in ("true","yes","on","1")):
-                sys.exit(f"forbidden continue-on-error: {v!r}")
+            if str(k).lower() == "continue-on-error" and v is not False:
+                sys.exit(f"forbidden continue-on-error (only literal false allowed): {v!r}")
             walk(v)
     elif isinstance(n, list):
         for i in n: walk(i)
@@ -91,7 +91,8 @@ for (let i = 0; i < lines.length; i++) {
   const code = t.replace(/\s+#.*$/, "");
   if (/^name\s*:/.test(raw)) hasName = true;
   if (/^jobs\s*:/.test(raw)) hasJobs = true;
-  if (/continue-on-error\s*:\s*["'\'']?(true|yes|on|1)["'\'']?(\s|$)/i.test(code)) { console.error("continue-on-error line " + (i + 1)); process.exit(1); }
+  const coe = /(?:^|[\s{,-])["'\'']?continue-on-error["'\'']?\s*:\s*(.*)$/i.exec(code);
+  if (coe && !/^false$/i.test((coe[1] || "").replace(/[},]+\s*$/, "").trim())) { console.error("forbidden continue-on-error line " + (i + 1)); process.exit(1); }
   if ((code.match(/\[/g) || []).length !== (code.match(/\]/g) || []).length) { console.error("unbalanced brackets line " + (i + 1)); process.exit(1); }
 }
 if (!hasName || !hasJobs) { console.error("missing name or jobs"); process.exit(1); }' "$node_wf" 2>&1)"; then

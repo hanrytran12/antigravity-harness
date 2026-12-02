@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { CheckerExecutionRequest, CheckerExecutor } from "../src/adapters/platform-adapter.js";
 import type { EvaluationCommandResult } from "../src/domain/evaluation-schema.js";
 import type { ActiveRunState, RetryBudgetOptions } from "../src/domain/types.js";
@@ -23,7 +24,7 @@ export interface BashRunResult {
   readonly stderr: string;
 }
 
-const REPO_ROOT = process.cwd();
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export function resolveBashBinary(): string {
   if (process.env.HARNESS_BASH && fs.existsSync(process.env.HARNESS_BASH)) return process.env.HARNESS_BASH;
@@ -37,6 +38,7 @@ export function resolveBashBinary(): string {
 
 export function runBashInWorkspace(dir: string, args: readonly string[]): BashRunResult {
   const res = spawnSync(resolveBashBinary(), [...args], { cwd: dir, encoding: "utf8" });
+  if (res.error) throw res.error;
   return { status: res.status ?? 1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
 }
 
@@ -86,17 +88,22 @@ function writeFullHarnessFiles(dir: string, packageScripts?: Record<string, stri
 
 export function createE2eWorkspace(options: E2eWorkspaceOptions = {}): string {
   const dir = createFixtureRepo(options.prefix ?? "harness-e2e-");
-  fs.mkdirSync(path.join(dir, "src"), { recursive: true });
-  fs.writeFileSync(path.join(dir, "src", "index.ts"), "export const version = \"1.0.0\";\n", "utf8");
-  if (options.withFullHarness) writeFullHarnessFiles(dir, options.packageScripts);
-  if (options.withGit !== false) {
-    runGitInWorkspace(dir, ["init"]);
-    runGitInWorkspace(dir, ["config", "user.email", "e2e@example.test"]);
-    runGitInWorkspace(dir, ["config", "user.name", "Harness E2E"]);
-    runGitInWorkspace(dir, ["add", "-A"]);
-    runGitInWorkspace(dir, ["commit", "-m", "chore: initial e2e fixture"]);
+  try {
+    fs.mkdirSync(path.join(dir, "src"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "src", "index.ts"), "export const version = \"1.0.0\";\n", "utf8");
+    if (options.withFullHarness) writeFullHarnessFiles(dir, options.packageScripts);
+    if (options.withGit !== false) {
+      runGitInWorkspace(dir, ["init"]);
+      runGitInWorkspace(dir, ["config", "user.email", "e2e@example.test"]);
+      runGitInWorkspace(dir, ["config", "user.name", "Harness E2E"]);
+      runGitInWorkspace(dir, ["add", "-A"]);
+      runGitInWorkspace(dir, ["commit", "-m", "chore: initial e2e fixture"]);
+    }
+    return dir;
+  } catch (err) {
+    cleanupFixture(dir);
+    throw err;
   }
-  return dir;
 }
 
 export function createDirLink(target: string, linkPath: string): void {
