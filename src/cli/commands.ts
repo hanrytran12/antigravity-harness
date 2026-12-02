@@ -91,7 +91,8 @@ function assertFlagsForCommand(command: string, flags: Readonly<Record<string, s
     context: ["root", "persist"],
     "scope-check": ["root", "files"],
     "scope-approve": ["root", "file", "reason"],
-    events: ["root", "run", "archive"]
+    events: ["root", "run", "archive"],
+    scaffold: ["root", "name", "force"]
   };
   const allowed = new Set(allowedByCmd[command] ?? ["root"]);
   for (const key of Object.keys(flags)) {

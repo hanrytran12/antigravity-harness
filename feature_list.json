@@ -1153,6 +1153,109 @@
       "snapshotHash": "sha256:f1318ce77cae3500e06589739650fdf9010ac739d4b350d809dcba290a1f5568",
       "evaluationRecordPath": "evaluations/evaluation-record-harness-v2-final-audit-iter-2.json",
       "evaluatorNotes": "Iteration 1 FAIL (Avg 4.33/5, Criterion 3 = 2/5 < 3, Evidence = 4/5 SPECIFIC; V2 gate -> status=failed, phase=retrying; 3 blocking AC1 contradictions). Iteration 2 PASS (Avg 4.89/5, min 4/5, Evidence 5/5 SPECIFIC; V2 gate authorized -> status=pass, finalPhase=completed, record=evaluations/evaluation-record-harness-v2-final-audit-iter-2.json): All 3 Iter 1 blocking contradictions and both non-blocking items cleanly resolved and independently verified via snapshot (sha256:f1318ce77cae3500e06589739650fdf9010ac739d4b350d809dcba290a1f5568, 95 files, verbatim gitHead 370af1f65e454acfbeffed37e7255a31a3767f77), npm check/build/test (80/80 across 23 suites, HarnessV2ScaffoldAndDocsAudit 3/3), npm run test:e2e (20/20 across 4 suites), ci-verify --static (18/0) & --state (2/0), init.sh (27/0/1/0), bootstrap --verify-only (27/0/1/0), audit-harness.sh (35/0), test-init.sh (30/0), test-audit-harness.sh (19/0), CLI verify (valid=true pre- and post-gate), scope-check (inScope=true, checkedFiles=22, violations=[]), and full static/cross-doc parity audit (147 files, 60 TS files, 0 CRLF, 0 non-exempt >=200 lines max 195, 0 any, 0 cycles, 0 layer violations, 100755 on all 5 .sh, 0 broken links, 16/16 CLI commands, 14/14 phases, 23 error codes, 35/35 src/ modules, 9/9 verbatim Feature 1-9 scores, valid RuntimeEvent JSONL example). 2 minor non-blocking Step 9 / headroom observations noted in evaluations/evaluation-report-harness-v2-final-audit-iter-2.md."
+    },
+    {
+      "id": "cli-scaffold-packaging",
+      "name": "Reusable Packaging & CLI Project Scaffolder",
+      "description": "Package antigravity-harness for clean npm/GitHub devDependency installation and add `harness scaffold` CLI command to bootstrap Harness V2 into new or existing consumer projects without colliding with application code.",
+      "priority": "P1",
+      "dependencies": [
+        "harness-v2-final-audit"
+      ],
+      "acceptanceCriteria": [
+        "package.json configures prepare build and files allowlist so npm pack and npm install -D github:hanrytran12/antigravity-harness ship the compiled harness CLI and required template assets without internal tests or evaluations",
+        "harness scaffold [target-dir] [--name <project>] [--force] safely scaffolds a clean, contradiction-free Harness V2 structure adapted to npx harness, preserves existing user files and merges .gitignore non-destructively, enforces pre-flight path/symlink containment, and passes init.sh, audit-harness.sh, and ci-verify.sh",
+        "tools/ci-verify.sh resolves the harness CLI from consumer node_modules/antigravity-harness/dist/src/cli/index.js and executes consumer CI gates fail-closed without requiring internal harness-only shell test scripts",
+        "Automated tests verify CLI scaffolding, non-destructive existing-project adoption, symlink/flag rejection, and end-to-end npm pack + npm install -D + npx harness scaffold + verify inside a fresh consumer repository"
+      ],
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-cli-scaffold-packaging-iter-2.md",
+      "evidence": {
+        "filesCreated": [
+          "plans/cli-scaffold-packaging.md",
+          "src/runtime/scaffold-helpers.ts",
+          "src/runtime/scaffold-templates.ts",
+          "src/runtime/project-scaffolder.ts",
+          "tests/project-scaffolder.test.ts",
+          "tests/project-scaffolder-ci.test.ts"
+        ],
+        "filesModified": [
+          "package.json",
+          "tools/ci-verify.sh",
+          "src/cli/index.ts",
+          "src/cli/commands.ts",
+          "src/cli/query-commands.ts",
+          "README.md",
+          "docs/ARCHITECTURE.md",
+          "docs/PRODUCT.md",
+          "skills/harness-creator/SKILL.md",
+          "tests/scaffold-verification.test.ts"
+        ],
+        "tests": [
+          "ProjectScaffolderAndPackaging > scaffolds a clean V2 project via CLI, adapts docs to npx harness, passes audits/CI, and runs full V2 lifecycle",
+          "ProjectScaffolderAndPackaging > adopts into an existing project non-destructively, merges .gitignore safely, reports warnings, and supports --force",
+          "ProjectScaffolderAndPackaging > packages via npm pack and runs npx harness scaffold, verify, and full consumer ci-verify.sh in an isolated consumer repo",
+          "ProjectScaffolderAndPackaging > rejects symlink escapes pre-flight without partial writes, path-type conflicts, invalid names, missing assets, and bad CLI flags",
+          "ProjectScaffolderConsumerCICollisionAndFailClosed > resolves installed/hoisted antigravity-harness over consumer dist/src/cli/index.js and blocks forged PASS",
+          "ProjectScaffolderConsumerCICollisionAndFailClosed > fails closed when antigravity-harness is uninstalled (even with own CLI) and when consumer build/test:e2e fail",
+          "HarnessV2ScaffoldAndDocsAudit > verifies doc alignment, <200 lines, pure LF, all 17 CLI commands, all 14 phases, event schema, and quality-document score parity"
+        ],
+        "commands": [
+          {
+            "command": "npm run check && npm run build",
+            "exitCode": 0,
+            "summary": "tsc --noEmit and tsc succeeded with zero errors"
+          },
+          {
+            "command": "npm test",
+            "exitCode": 0,
+            "summary": "86/86 PASS across 25 suites (including ProjectScaffolderAndPackaging 4/4, ProjectScaffolderConsumerCICollisionAndFailClosed 2/2, HarnessV2ScaffoldAndDocsAudit 3/3, CIQualityEnforcement 5/5)"
+          },
+          {
+            "command": "npm run test:e2e",
+            "exitCode": 0,
+            "summary": "20/20 PASS across 4 suites"
+          },
+          {
+            "command": "bash tools/ci-verify.sh --static . && bash tools/ci-verify.sh --state .",
+            "exitCode": 0,
+            "summary": "static Passed: 18 | Failed: 0; state Passed: 2 | Failed: 0"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+          },
+          {
+            "command": "node dist/src/cli/index.js bootstrap --verify-only --json",
+            "exitCode": 0,
+            "summary": "ok=true, mode=verify, pass=27, fail=0, skip=1, na=0"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 35 | Failed: 0"
+          },
+          {
+            "command": "bash tools/test-init.sh && bash tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "30/0 & 19/0 PASS"
+          },
+          {
+            "command": "node dist/src/cli/index.js scope-check --json",
+            "exitCode": 0,
+            "summary": "inScope=true, checkedFiles=24, violations=[]"
+          }
+        ]
+      },
+      "testedAt": "2026-12-02T18:14:25.753Z",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-02T18:34:35.778Z",
+      "loopIterations": 2,
+      "lastRunId": "run-20261202171543-ee9e62dc",
+      "snapshotHash": "sha256:f28130f62eeb524ffdc6e60c4176f4aa4ffc4ef0abdce4934a4ff31931898b22",
+      "evaluationRecordPath": "evaluations/evaluation-record-cli-scaffold-packaging-iter-2.json",
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 4.44/5, Criterion 5 = 2/5 < 3, Evidence = 5/5 SPECIFIC, Auto-FAIL #5 silent verification bypass; V2 gate -> status=failed, phase=retrying; 2 blocking issues). Iteration 2 PASS (Avg 4.89/5, min 4/5, Evidence 5/5 SPECIFIC; V2 gate authorized -> status=pass, finalPhase=completed, record=evaluations/evaluation-record-cli-scaffold-packaging-iter-2.json): Both Iter 1 blocking issues and Iter 1 non-blocking #1/#2/#3 cleanly resolved and independently verified via snapshot (sha256:f28130f62eeb524ffdc6e60c4176f4aa4ffc4ef0abdce4934a4ff31931898b22, 101 files, verbatim gitHead e6a67fcab1081c02655950be943711d0b602f382, invariant), npm check/build/test (86/86 across 25 suites, ProjectScaffolderAndPackaging 4/4, ProjectScaffolderConsumerCICollisionAndFailClosed 2/2, HarnessV2ScaffoldAndDocsAudit 3/3), npm run test:e2e (20/20 across 4 suites), bash -n (5 scripts), init.sh (27/0/1/0), bootstrap --verify-only (27/0/1/0), audit-harness.sh (35/0), test-init.sh (30/0), test-audit-harness.sh (19/0), ci-verify --static (18/0) & --state (2/0), CLI verify (valid=true pre- and post-gate), scope-check (inScope=true, checkedFiles=24, violations=[]), static hygiene (158 files, 65 TS files, 38 src/ modules, max 196 lines in tools/ci-verify.sh, 0 CRLF, 0 any, 0 default exports, 0 cycles, 0 layer violations, 100755 on all 5 .sh, 0 broken links), and 8/8 independent adversarial probes in isolated temp dirs (npm pack 126 files/0 leaks, 23 scaffolded files & adapted ANTIGRAVITY.md + Windows nextSteps, installed exit-1/exit-0 CLI collision with spaces & forged PASS rejection, hoisted monorepo with spaces & missing sub-pkg package.json, uninstalled/spoofed package.json/fake node_modules fail-closed, external repo-root tamper detection, failing build/test:e2e diagnostics). 4 minor non-blocking Step 9/headroom observations noted in evaluations/evaluation-report-cli-scaffold-packaging-iter-2.md."
     }
   ]
 }

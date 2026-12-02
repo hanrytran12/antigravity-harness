@@ -9,7 +9,21 @@
   "bin": {
     "harness": "./dist/src/cli/index.js"
   },
+  "files": [
+    "dist/src/**",
+    "init.sh",
+    "tools/audit-harness.sh",
+    "tools/ci-verify.sh",
+    "AGENTS.md",
+    "ANTIGRAVITY.md",
+    "maker-prompt.md",
+    "checker-prompt.md",
+    "evaluator-rubric.md",
+    "skills/harness-creator/SKILL.md",
+    ".gitattributes"
+  ],
   "scripts": {
+    "prepare": "npm run build",
     "check": "tsc --noEmit",
     "build": "tsc",
     "test": "npm run build && node --test \"dist/tests/**/*.test.js\"",

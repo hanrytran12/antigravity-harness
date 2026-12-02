@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "cli-scaffold-packaging",
+  "runId": "run-20261202171543-ee9e62dc",
+  "iteration": 1,
+  "iterationId": "cli-scaffold-packaging-iter-1",
+  "evaluatedAt": "2026-12-02T17:56:04.209Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "FAIL",
+  "snapshotHash": "sha256:4270d77485d5a6d1eeb2ebf14c0a57afeadaaafeeb4a9f5229fb52b08bd856cf",
+  "gitHead": "e6a67fcab1081c02655950be943711d0b602f382",
+  "reportPath": "evaluations/evaluation-report-cli-scaffold-packaging-iter-1.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 4,
+    "documentationQuality": 4,
+    "stateManagement": 5,
+    "verificationMechanisms": 2,
+    "scopeControl": 5,
+    "sessionLifecycle": 5,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 5
+  },
+  "commands": [
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:4270d77485d5a6d1eeb2ebf14c0a57afeadaaafeeb4a9f5229fb52b08bd856cf (100 files, gitHead e6a67fcab1081c02655950be943711d0b602f382, invariant)"
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "e6a67fcab1081c02655950be943711d0b602f382 (branch feat/cli-scaffold-packaging)"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: cli-scaffold-packaging, activePhase: awaiting_review, pending: 0, pending-review: 1, failed: 0, pass: 13"
+    },
+    {
+      "command": "node dist/src/cli/index.js scope-check --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "inScope: true, hasDeclaredScope: true, checkedFiles: 21, violations: []"
+    },
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 84 | suites 24 | pass 84 | fail 0 (including ProjectScaffolderAndPackaging 4/4, HarnessV2ScaffoldAndDocsAudit 3/3, CIQualityEnforcement 5/5)"
+    },
+    {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 20 | suites 4 | pass 20 | fail 0"
+    },
+    {
+      "command": "bash -n init.sh && bash -n tools/audit-harness.sh && bash -n tools/test-init.sh && bash -n tools/test-audit-harness.sh && bash -n tools/ci-verify.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "SHELL_SYNTAX_OK across all 5 shell scripts"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js bootstrap --verify-only --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "ok: true, mode: verify, pass: 27, fail: 0, skip: 1, na: 0"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 30 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 19 | Failed: 0"
+    },
+    {
+      "command": "bash tools/ci-verify.sh --static .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 18 | Failed: 0"
+    },
+    {
+      "command": "bash tools/ci-verify.sh --state .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 2 | Failed: 0"
+    }
+  ],
+  "automaticFailReasons": [
+    "Silent verification bypass (Automatic FAIL #5): tools/ci-verify.sh L37-42 resolve_cli_entry() checks $TARGET_DIR/dist/src/cli/index.js before $TARGET_DIR/node_modules/antigravity-harness/dist/src/cli/index.js and executes arbitrary non-harness dist/src/cli/index.js without verifying harness identity, allowing forged/corrupt PASS state to exit 0 in consumer repos that build their own CLI (Probes 2 & 7)."
+  ],
+  "issues": {
+    "blocking": [
+      "tools/ci-verify.sh L37-42 (resolve_cli_entry()): checks $TARGET_DIR/dist/src/cli/index.js before $TARGET_DIR/node_modules/antigravity-harness/dist/src/cli/index.js and falls back to arbitrary local dist/src/cli/index.js without checking harness-runtime identity. In consumer repos with their own dist/src/cli/index.js, ci-verify.sh --state . silently exits 0 on forged maker-authored FAIL records or missing evaluationRecordPath when the consumer CLI exits 0 (both installed and uninstalled; Probes 2 & 7), or fails valid consumer repos when the consumer CLI exits 1 (Probe 2). Prefer $TARGET_DIR/node_modules/antigravity-harness/dist/src/cli/index.js first and require harness-runtime identity verification (e.g., dist/src/runtime/state-machine.js and/or package.json name 'antigravity-harness') before accepting local dist/src/cli/index.js.",
+      "tests/project-scaffolder.test.ts (192 lines): missing regression tests for consumer tools/ci-verify.sh CLI-collision (installed consumer with own dist/src/cli/index.js passing valid CI and rejecting forged PASS even when consumer CLI exits 0), uninstalled consumer fail-closed behavior (with and without own dist/src/cli/index.js), and failing consumer build/test:e2e scripts. Keep all test files strictly < 200 lines."
+    ],
+    "nonBlocking": [
+      "Scaffolded ANTIGRAVITY.md (L17 src/adapters/, L66 src/domain/, src/runtime/) and verbatim skills/harness-creator/SKILL.md (L32 docs/CI-ENFORCEMENT.md in manual-fallback list) retain minor internal-path wording references (no broken markdown links).",
+      "tools/ci-verify.sh resolve_cli_entry(): adding Node module resolution fallback from $TARGET_DIR for antigravity-harness/dist/src/cli/index.js would also support hoisted npm/pnpm monorepo workspaces.",
+      "src/runtime/project-scaffolder.ts nextSteps: optionally remind Windows consumers to set 100755 on scaffolded .sh scripts via git update-index --chmod=+x before pushing to Linux CI.",
+      "Post-PASS Step 9 reminder: tests/scaffold-verification.test.ts L184-192 verifies quality-document.md score-row parity for every PASS evaluation record; add the cli-scaffold-packaging score row to quality-document.md after Iteration 2 passes.",
+      "tests/project-scaffolder.test.ts (192 lines) and tests/scaffold-verification.test.ts (195 lines) are near the 200-line cap; split or tighten when adding Iteration 2 regression tests."
+    ]
+  }
+}

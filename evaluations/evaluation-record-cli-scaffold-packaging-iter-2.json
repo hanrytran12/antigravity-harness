@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "cli-scaffold-packaging",
+  "runId": "run-20261202171543-ee9e62dc",
+  "iteration": 2,
+  "iterationId": "cli-scaffold-packaging-iter-2",
+  "evaluatedAt": "2026-12-02T18:34:35.778Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "PASS",
+  "snapshotHash": "sha256:f28130f62eeb524ffdc6e60c4176f4aa4ffc4ef0abdce4934a4ff31931898b22",
+  "gitHead": "e6a67fcab1081c02655950be943711d0b602f382",
+  "reportPath": "evaluations/evaluation-report-cli-scaffold-packaging-iter-2.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 5,
+    "documentationQuality": 4,
+    "stateManagement": 5,
+    "verificationMechanisms": 5,
+    "scopeControl": 5,
+    "sessionLifecycle": 5,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 5
+  },
+  "commands": [
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:f28130f62eeb524ffdc6e60c4176f4aa4ffc4ef0abdce4934a4ff31931898b22 (101 files, gitHead e6a67fcab1081c02655950be943711d0b602f382, invariant)"
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "e6a67fcab1081c02655950be943711d0b602f382 (branch feat/cli-scaffold-packaging)"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: cli-scaffold-packaging, activePhase: awaiting_review, pending: 0, pending-review: 1, failed: 0, pass: 13"
+    },
+    {
+      "command": "node dist/src/cli/index.js scope-check --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "inScope: true, hasDeclaredScope: true, checkedFiles: 24, violations: []"
+    },
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 86 | suites 25 | pass 86 | fail 0 (ProjectScaffolderAndPackaging 4/4, ProjectScaffolderConsumerCICollisionAndFailClosed 2/2, HarnessV2ScaffoldAndDocsAudit 3/3, CIQualityEnforcement 5/5)"
+    },
+    {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 20 | suites 4 | pass 20 | fail 0 across 4 suites"
+    },
+    {
+      "command": "bash -n init.sh && bash -n tools/audit-harness.sh && bash -n tools/test-init.sh && bash -n tools/test-audit-harness.sh && bash -n tools/ci-verify.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "SHELL_SYNTAX_OK across all 5 shell scripts"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js bootstrap --verify-only --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "ok: true, mode: verify, pass: 27, fail: 0, skip: 1, na: 0"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 30 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 19 | Failed: 0"
+    },
+    {
+      "command": "bash tools/ci-verify.sh --static .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 18 | Failed: 0"
+    },
+    {
+      "command": "bash tools/ci-verify.sh --state .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 2 | Failed: 0"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [],
+    "nonBlocking": [
+      "Post-PASS Step 9 quality-document.md parity: tests/scaffold-verification.test.ts L184-192 asserts a matching score row for every passing evaluation-record-*.json; add the cli-scaffold-packaging Iter 2 row (4.89 / 5.00, 4 / 5) to quality-document.md before final Step 9 npm test and commit.",
+      "docs/PRODUCT.md L48 still estimates ~55-65 s (< 90 s) for Windows npm test whereas full npm test on Windows now takes ~149 s with two npm pack/install/ci-verify test suites (still well under the 15-minute CI timeout).",
+      "Line-count headroom: tools/ci-verify.sh (196 lines), tests/scaffold-verification.test.ts (195 lines), and tests/project-scaffolder.test.ts (192 lines) are strictly < 200 lines with narrow headroom (4-8 lines) for future edits.",
+      "Verbatim skills/harness-creator/SKILL.md L32 lists docs/CI-ENFORCEMENT.md and docs/E2E-VERIFICATION.md as plain code tokens under its manual-fallback section (no broken links; harmless in context)."
+    ]
+  }
+}

@@ -19,6 +19,18 @@ bash tools/audit-harness.sh .
 bash tools/ci-verify.sh .
 ```
 
+## Applying Harness V2 to Another Project
+
+Install `antigravity-harness` as a `devDependency` and scaffold the V2 governance skeleton without colliding with your app's `src/`:
+
+```bash
+npm install -D github:hanrytran12/antigravity-harness
+npx harness scaffold . --name my-app
+```
+
+- **Non-destructive by default**: Preserves existing user files (`package.json`, `src/`, custom docs), merges missing harness entries into `.gitignore`, and writes `npx harness`-ready prompts, scripts (`0o755`, pure LF), and `.github/workflows/harness-ci.yml` (pass `--force` to overwrite existing scaffolded harness files).
+- **Next steps**: Ensure `package.json` defines real `check` and `test` scripts, customize `docs/` and `feature_list.json`, then run `bash init.sh`, `bash tools/audit-harness.sh .`, `npx harness verify --json`, and `npx harness start initial-setup --json`.
+
 ## Configuration
 
 | Variable / Option | Values | Purpose |
@@ -51,6 +63,7 @@ All commands accept `--root <dir>` and `--json`. Unknown flags or cross-command 
 | `scope-check [--files a,b]` | Any | Verify changed workspace files match `plans/<feature-id>.md` & approved scope globs |
 | `scope-approve --file <p> --reason <t>` | Human | Record explicit human approval for scope expansion (Maker/runtime self-approval rejected) |
 | `events [--run <id>] [--archive]` | Any | Reconstruct redacted run timeline or archive completed JSONL logs to `.harness/archive/events/` |
+| `scaffold [dir] [--name <p>] [--force]` | Any | Scaffold Harness V2 governance files, scripts, and CI workflow into a new or existing project |
 | `verify` | Any | Validate `feature_list.json`, `.harness/runtime-state.json`, lock health, and bound PASS records |
 
 ## Execution Workflow (Maker–Checker Lifecycle)

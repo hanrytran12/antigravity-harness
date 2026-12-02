@@ -7,9 +7,9 @@
 - **Project**: `antigravity-harness` (`v2.0.0`)
 - **Architecture**: Deterministic TypeScript/Node.js (`>= 22`, zero runtime deps) 6-Subsystem Agent Harness + Runtime-Enforced Maker-Checker Loop
 - **Target Platform**: Google Antigravity + Neon (`AntigravityRuntimeAdapter` with honest `programmatic` / `agent_assisted` / `manual_fresh_session` modes)
-- **Verified Milestone Progress**: All 3 V1 baseline features (`harness-setup`, `init-script`, `audit-script`) and all 10 V2 features (`runtime-state-machine` through `harness-v2-final-audit`) independently verified **PASS** (`13/13` features `pass`, `verifiedBy = "evaluator"`, `0` pending, `0` failed).
+- **Verified Milestone Progress**: All 3 V1 baseline features (`harness-setup`, `init-script`, `audit-script`), all 10 V2 upgrade features (`runtime-state-machine` through `harness-v2-final-audit`), and Feature 11 (`cli-scaffold-packaging`) independently verified **PASS** (`14/14` features `pass`, `verifiedBy = "evaluator"`, `0` pending, `0` failed).
 
-## Verified Feature Score Summary (V2 Features 1–10)
+## Verified Feature Score Summary (V2 Features 1–11)
 
 | Feature ID | Passing Iteration | Avg Score | Min / Evidence | Evaluation Report |
 |------------|-------------------|-----------|----------------|-------------------|
@@ -23,6 +23,7 @@
 | `lifecycle-e2e-testing` | Iter 1 | `4.67 / 5.00` | `4 / 5` | [iter-1.md](evaluations/evaluation-report-lifecycle-e2e-testing-iter-1.md) |
 | `ci-quality-enforcement` | Iter 2 | `4.67 / 5.00` | `4 / 4` | [iter-2.md](evaluations/evaluation-report-ci-quality-enforcement-iter-2.md) |
 | `harness-v2-final-audit` | Iter 2 | `4.89 / 5.00` | `4 / 5` | [iter-2.md](evaluations/evaluation-report-harness-v2-final-audit-iter-2.md) |
+| `cli-scaffold-packaging` | Iter 2 | `4.89 / 5.00` | `4 / 5` | [iter-2.md](evaluations/evaluation-report-cli-scaffold-packaging-iter-2.md) |
 
 ## Evidence of Quality
 

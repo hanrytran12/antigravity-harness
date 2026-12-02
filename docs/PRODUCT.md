@@ -18,11 +18,12 @@ Antigravity Harness V2 is a lightweight, runtime-enforced engineering harness fo
 8. **End-to-End Lifecycle Testing (`lifecycle-e2e-testing`)**: 20 isolated behavioral scenarios (`npm run test:e2e`) covering happy, failure, timeout, security, and recovery paths, cleanly separated from archived real Antigravity subagent runs ([docs/E2E-VERIFICATION.md](E2E-VERIFICATION.md)).
 9. **CI & Final Enforcement (`ci-quality-enforcement`)**: Cross-platform GitHub Actions workflow (`.github/workflows/harness-ci.yml`), portable `tools/ci-verify.sh` (`--static`, `--state`, full pipeline), and honest manual branch protection documentation ([docs/CI-ENFORCEMENT.md](CI-ENFORCEMENT.md)).
 10. **Self-Audit & Documentation (`harness-v2-final-audit`)**: Contradiction-free operating docs, `README.md`, V2 Maker/Checker prompts, updated `skills/harness-creator/SKILL.md`, and fresh-project scaffold verification.
+11. **Reusable Packaging & CLI Scaffolder (`cli-scaffold-packaging`)**: `npm install -D github:hanrytran12/antigravity-harness` packaging (`prepare`, `files`) and `harness scaffold [dir] [--name <p>] [--force]` for non-destructive consumer adoption.
 
 ## User Interface (CLI Surface)
 
-- **Entrypoint**: `node dist/src/cli/index.js <command>` (or `npm run harness -- <command>`).
-- **Commands (16)**: `status`, `start`, `transition`, `submit`, `snapshot`, `capabilities`, `handoff`, `gate`, `resume`, `recover`, `bootstrap`, `context`, `scope-check`, `scope-approve`, `events`, `verify`.
+- **Entrypoint**: `node dist/src/cli/index.js <command>`, `npm run harness -- <command>`, or `npx harness <command>` in consumer projects.
+- **Commands (17)**: `status`, `start`, `transition`, `submit`, `snapshot`, `capabilities`, `handoff`, `gate`, `resume`, `recover`, `bootstrap`, `context`, `scope-check`, `scope-approve`, `events`, `scaffold`, `verify`.
 - **Output Contract**: Every command supports `--json` returning `{ ok: true, data }` (exit `0`) or structured `{ ok: false, code, message, details? }` (exit `1`) with 23 typed `HarnessErrorCode` values (`src/shared/errors.ts`).
 - **Ergonomics**: Strict per-command flag allowlisting prevents silent flag typos or cross-command misuse.
 

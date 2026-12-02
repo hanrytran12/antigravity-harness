@@ -5,6 +5,7 @@ import { runBootstrapVerification } from "../runtime/bootstrap-verifier.js";
 import { buildStartupContextManifest } from "../runtime/context-planner.js";
 import { archiveCompletedRunEvents } from "../runtime/event-logger.js";
 import { buildObservabilitySummary } from "../runtime/event-summary.js";
+import { scaffoldHarnessProject } from "../runtime/project-scaffolder.js";
 import { approveScopeExpansion, checkFeatureScope } from "../runtime/scope-guard.js";
 import type { RuntimeController } from "../runtime/state-machine.js";
 import { loadFeatureCatalog } from "../runtime/state-store.js";
@@ -82,6 +83,18 @@ export function dispatchQueryOrToolCommand(
         return { exitCode: 0, payload: { ok: true, data: archiveCompletedRunEvents(root, { runId: flags.run }) } };
       }
       return { exitCode: 0, payload: { ok: true, data: buildObservabilitySummary(root, flags.run) } };
+    }
+    case "scaffold": {
+      assertNoExtra(command, extra);
+      if (arg1 !== undefined && !arg1.trim()) {
+        throw new HarnessError("ERR_CLI_USAGE", "Scaffold target directory cannot be empty");
+      }
+      const targetDir = arg1 ? path.resolve(root, arg1) : root;
+      const result = scaffoldHarnessProject(targetDir, {
+        projectName: flags.name,
+        force: flags.force === "true"
+      });
+      return { exitCode: 0, payload: { ok: true, data: result } };
     }
     default:
       return null;

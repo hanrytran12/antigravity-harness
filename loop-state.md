@@ -4,10 +4,10 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: harness-v2-final-audit
-- Name: Harness Self-Audit & Documentation
+- ID: cli-scaffold-packaging
+- Name: Reusable Packaging & CLI Project Scaffolder
 - Status (pending/pending-review/pass/failed): pass
-- Active Role: generator (Iteration 2 PASS via V2 quality gate; runId=run-20261202044547-0266788b completed — ready for Step 9 handoff & clean commit)
+- Active Role: generator (Iteration 2 **PASS** authorized via V2 `harness gate`; `runId=run-20261202171543-ee9e62dc`, `finalPhase=completed`, ready for Step 9 handoff & clean commit)
 
 ## Iteration History
 
@@ -130,5 +130,23 @@
 - Issues: None (Blocking: 0; Avg 4.89/5, min score 4, Evidence 5 SPECIFIC; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 2 minor non-blocking Step 9 / headroom observations noted in report)
 - Fixes applied: Resolved all 3 Iter 1 blocking contradictions + both non-blocking items (`quality-document.md` exact `4 / 4` scores; `docs/ARCHITECTURE.md` `cli -> runtime -> adapters -> domain -> shared` & 14th phase `final_verifying`; `docs/RELIABILITY.md` top-level `command`/`exitCode` + `.md` `evidenceRef`; `docs/E2E-VERIFICATION.md` §3 Features 1-9 + F1-2 clarification; `README.md` `package-lock.json`; expanded `tests/scaffold-verification.test.ts` 195 lines asserting all 14 phases, `isValidRuntimeEvent()`, score parity, handoff/archive, and post-migration audit; 80/80 PASS across 23 suites).
 
+### cli-scaffold-packaging — Iteration 1
+- Started at: 2026-12-03T00:15:43+07:00
+- Generator finished at: 2026-12-03T00:38:57+07:00
+- Evaluator finished at: 2026-12-03T00:57:40+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-cli-scaffold-packaging-iter-1.md](evaluations/evaluation-report-cli-scaffold-packaging-iter-1.md) (record: `evaluations/evaluation-record-cli-scaffold-packaging-iter-1.json`)
+- Issues: Avg 4.44/5 (Criterion 5 = 2/5 < 3, Evidence = 5/5 SPECIFIC, Auto-FAIL #5 silent verification bypass; V2 gate -> `status=failed`, `phase=retrying`). 2 blocking issues: (1) `tools/ci-verify.sh` L37-42 `resolve_cli_entry()` checks `$TARGET_DIR/dist/src/cli/index.js` before `$TARGET_DIR/node_modules/antigravity-harness/dist/src/cli/index.js` and falls back to arbitrary local `dist/src/cli/index.js` without verifying harness identity, causing `ci-verify.sh --state .` to exit 0 on forged/corrupt PASS state when a consumer repo has its own CLI (installed & uninstalled; Probes 2 & 7) or falsely fail valid consumer repos; (2) `tests/project-scaffolder.test.ts` omits regression tests for consumer CLI-collision, uninstalled fail-closed, and failing `build`/`test:e2e` paths. 5 minor non-blocking observations noted in report.
+- Fixes applied: Added `prepare`/`files` npm packaging in `package.json`, consumer `node_modules` resolution in `tools/ci-verify.sh`, `src/runtime/{scaffold-helpers,scaffold-templates,project-scaffolder}.ts`, CLI `scaffold` subcommand, aligned docs (`README.md`, `docs/ARCHITECTURE.md`, `docs/PRODUCT.md`, `skills/harness-creator/SKILL.md`), and `tests/project-scaffolder.test.ts` (4/4 PASS; 84/84 total across 24 suites).
+
+### cli-scaffold-packaging — Iteration 2
+- Started at: 2026-12-03T00:59:53+07:00
+- Generator finished at: 2026-12-03T01:14:25+07:00
+- Evaluator finished at: 2026-12-03T01:35:45+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-cli-scaffold-packaging-iter-2.md](evaluations/evaluation-report-cli-scaffold-packaging-iter-2.md) (record: `evaluations/evaluation-record-cli-scaffold-packaging-iter-2.json`)
+- Issues: None (Blocking: 0; Avg 4.89/5, min score 4, Evidence 5 SPECIFIC; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 8/8 independent adversarial probes PASS; 4 minor non-blocking Step 9/headroom observations incl. `quality-document.md` score-row parity noted in report)
+- Fixes applied: Resolved both Iteration 1 blocking issues + non-blocking #1/#2/#3 (`tools/ci-verify.sh` 196 lines now checks `node_modules/antigravity-harness` & hoisted Node resolution first and verifies `is_harness_repo` identity before local fallback; added `tests/project-scaffolder-ci.test.ts` 134 lines covering installed/hoisted collision, forged PASS rejection, uninstalled fail-closed, and failing `build`/`test:e2e`; polished consumer `ANTIGRAVITY.md` wording & Windows `nextSteps` tip; `86/86` tests across `25` suites PASS).
+
 ## Next Action
-- Feature `harness-v2-final-audit` (final V2 feature, `13/13` `pass`) approved via V2 quality gate (`4.89 / 5.00`). Generator may complete Step 9 post-PASS handoff (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, `quality-document.md` L10, remove transient `evaluation-request.md`, run `harness events --archive --json` & `harness context --persist --json`, re-verify, and commit cleanly).
+- Step 9 post-PASS handoff completed (`quality-document.md`, `progress.md`, `session-handoff.md`, `clean-state-checklist.md` updated; transient `evaluation-request.md` removed; run events archived; `14/14` features `pass`). Ready for clean commit on `feat/cli-scaffold-packaging`, GitHub PR, Remote CI (`ubuntu-latest` & `windows-latest`), and merge into `main`.

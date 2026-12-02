@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "updatedAt": "2026-12-02T05:28:01.959Z",
+  "updatedAt": "2026-12-02T18:35:46.151Z",
   "activeRun": null,
   "completedRuns": [
     {
@@ -126,6 +126,23 @@
         "iteration": 2,
         "snapshotHash": "sha256:f1318ce77cae3500e06589739650fdf9010ac739d4b350d809dcba290a1f5568",
         "timestamp": "2026-12-02T05:28:01.959Z",
+        "note": "quality gate authorized PASS"
+      }
+    },
+    {
+      "runId": "run-20261202171543-ee9e62dc",
+      "featureId": "cli-scaffold-packaging",
+      "outcome": "pass",
+      "iterations": 2,
+      "finishedAt": "2026-12-02T18:35:46.151Z",
+      "verdictKey": "run-20261202171543-ee9e62dc:cli-scaffold-packaging-iter-2:evaluations/evaluation-record-cli-scaffold-packaging-iter-2.json",
+      "postGateCheckpoint": {
+        "checkpointId": "chk-20261202183546-972f2d8e",
+        "stage": "post_gate",
+        "phase": "completed",
+        "iteration": 2,
+        "snapshotHash": "sha256:f28130f62eeb524ffdc6e60c4176f4aa4ffc4ef0abdce4934a4ff31931898b22",
+        "timestamp": "2026-12-02T18:35:46.151Z",
         "note": "quality gate authorized PASS"
       }
     }
