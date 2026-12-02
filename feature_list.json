@@ -1068,13 +1068,91 @@
         "Trust model, limitations, 200-line policy refinement, and v1->v2 migration path are documented",
         "A newly scaffolded project cleanly runs the upgraded v2 lifecycle and passes all audits"
       ],
-      "status": "pending",
-      "evidencePath": null,
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-harness-v2-final-audit-iter-2.md",
+      "evidence": {
+        "filesModified": [
+          "AGENTS.md",
+          "ANTIGRAVITY.md",
+          "docs/ARCHITECTURE.md",
+          "docs/E2E-VERIFICATION.md",
+          "docs/PRODUCT.md",
+          "docs/RELIABILITY.md",
+          "maker-prompt.md",
+          "checker-prompt.md",
+          "evaluator-rubric.md",
+          "quality-document.md",
+          "skills/harness-creator/SKILL.md"
+        ],
+        "filesCreated": [
+          "plans/harness-v2-final-audit.md",
+          "README.md",
+          "tests/scaffold-verification.test.ts"
+        ],
+        "tests": {
+          "newTestNames": [
+            "runs full V2 lifecycle cleanly on a newly scaffolded project and passes all audits & CI checks",
+            "migrates a V1 feature_list.json transparently without resetting legacy passed features",
+            "verifies doc alignment, <200 lines, pure LF, all 16 CLI commands, all 14 phases, event schema, and quality-document score parity"
+          ],
+          "total": "80/80 PASS across 23 suites (npm test)"
+        },
+        "commands": [
+          {
+            "command": "npm run check",
+            "exitCode": 0,
+            "summary": "tsc --noEmit passed with 0 errors"
+          },
+          {
+            "command": "npm test",
+            "exitCode": 0,
+            "summary": "80/80 PASS across 23 suites (including 3/3 HarnessV2ScaffoldAndDocsAudit)"
+          },
+          {
+            "command": "bash tools/ci-verify.sh --static .",
+            "exitCode": 0,
+            "summary": "Passed: 18 | Failed: 0"
+          },
+          {
+            "command": "bash tools/ci-verify.sh --state .",
+            "exitCode": 0,
+            "summary": "Passed: 2 | Failed: 0"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+          },
+          {
+            "command": "node dist/src/cli/index.js bootstrap --verify-only --json",
+            "exitCode": 0,
+            "summary": "ok=true, mode=verify, pass=27, fail=0, skip=1, na=0"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 35 | Failed: 0"
+          },
+          {
+            "command": "bash tools/test-init.sh && bash tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "30/0 & 19/0 PASS"
+          },
+          {
+            "command": "node dist/src/cli/index.js scope-check --json",
+            "exitCode": 0,
+            "summary": "inScope=true, violations=[]"
+          }
+        ]
+      },
+      "testedAt": "2026-12-02T05:19:24.223Z",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-02T05:27:05.650Z",
+      "loopIterations": 2,
+      "lastRunId": "run-20261202044547-0266788b",
+      "snapshotHash": "sha256:f1318ce77cae3500e06589739650fdf9010ac739d4b350d809dcba290a1f5568",
+      "evaluationRecordPath": "evaluations/evaluation-record-harness-v2-final-audit-iter-2.json",
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 4.33/5, Criterion 3 = 2/5 < 3, Evidence = 4/5 SPECIFIC; V2 gate -> status=failed, phase=retrying; 3 blocking AC1 contradictions). Iteration 2 PASS (Avg 4.89/5, min 4/5, Evidence 5/5 SPECIFIC; V2 gate authorized -> status=pass, finalPhase=completed, record=evaluations/evaluation-record-harness-v2-final-audit-iter-2.json): All 3 Iter 1 blocking contradictions and both non-blocking items cleanly resolved and independently verified via snapshot (sha256:f1318ce77cae3500e06589739650fdf9010ac739d4b350d809dcba290a1f5568, 95 files, verbatim gitHead 370af1f65e454acfbeffed37e7255a31a3767f77), npm check/build/test (80/80 across 23 suites, HarnessV2ScaffoldAndDocsAudit 3/3), npm run test:e2e (20/20 across 4 suites), ci-verify --static (18/0) & --state (2/0), init.sh (27/0/1/0), bootstrap --verify-only (27/0/1/0), audit-harness.sh (35/0), test-init.sh (30/0), test-audit-harness.sh (19/0), CLI verify (valid=true pre- and post-gate), scope-check (inScope=true, checkedFiles=22, violations=[]), and full static/cross-doc parity audit (147 files, 60 TS files, 0 CRLF, 0 non-exempt >=200 lines max 195, 0 any, 0 cycles, 0 layer violations, 100755 on all 5 .sh, 0 broken links, 16/16 CLI commands, 14/14 phases, 23 error codes, 35/35 src/ modules, 9/9 verbatim Feature 1-9 scores, valid RuntimeEvent JSONL example). 2 minor non-blocking Step 9 / headroom observations noted in evaluations/evaluation-report-harness-v2-final-audit-iter-2.md."
     }
   ]
 }

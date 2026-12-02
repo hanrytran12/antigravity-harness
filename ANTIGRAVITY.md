@@ -1,68 +1,66 @@
 # ANTIGRAVITY.md — Antigravity + Neon Guidelines
 
-> Platform-specific operating guide for running this harness in Google Antigravity (Desktop App, IDE, or `agy` CLI) with the Neon model.
+> Platform-specific operating guide and runtime adapter reference for running Antigravity Harness V2 in Google Antigravity (Desktop App, IDE, or `agy` CLI) with the Neon model.
 
 ## Invoking the Neon Model
 
-- **Antigravity App / IDE**: Open **Settings -> Model Selection** (or the model picker in the chat canvas) and select **Gemini Neon** before starting a Maker or Checker session.
-- **Antigravity CLI (`agy`)**: Configure the default model in `~/.gemini/antigravity-cli/settings.json` or select Neon inside the interactive TUI before running a session.
-- **Consistency**: Use Neon for both Maker and Checker unless you intentionally pair a different reasoning tier for independent review. Always record the active role (`generator` vs `evaluator`) in `loop-state.md`.
+- **Antigravity App / IDE**: Select **Gemini Neon** in Settings / Model Selection before starting Maker or Checker sessions.
+- **Antigravity CLI (`agy`)**: Set the default model in `~/.gemini/antigravity-cli/settings.json` or select Neon in the TUI.
+- **Role Recording**: Always record the active role (`generator` vs `evaluator`) in `loop-state.md` and preserve independent fresh contexts between Maker and Checker.
 
-## How Antigravity Reads Skills
+## Skill Discovery (Progressive Disclosure)
 
-Antigravity uses **progressive disclosure** for skills so the context window stays lean:
+- Skills live in `skills/<skill-name>/SKILL.md` with YAML frontmatter (`name`, `description`).
+- Antigravity reads only skill names and descriptions at startup and loads full instructions on demand.
+- This repository ships `skills/harness-creator/SKILL.md` for scaffolding V2 project harnesses.
 
-- Skills live in `skills/<skill-name>/SKILL.md` (and workspace-scoped custom skills may also be placed in `.agents/skills/<skill-name>/SKILL.md` or registered via `skills.json`).
-- Every `SKILL.md` starts with YAML frontmatter containing `name` and `description`.
-- At session start, Antigravity reads only skill names and descriptions. The full `SKILL.md` instructions are loaded on demand when the task matches the skill.
-- This repository ships `skills/harness-creator/SKILL.md` for scaffolding new project harnesses.
+## Platform Adapter & Capability Modes (`src/adapters/`)
 
-## Spawning the Evaluator Agent (Maker-Checker Isolation)
+Node.js runtime code cannot directly invoke Antigravity's agent-layer `invoke_subagent` tool. `AntigravityRuntimeAdapter` (`harness capabilities`) explicitly detects and reports three honest delegation modes:
 
-Independent verification requires separating the Maker context from the Checker context:
+| Mode | When Active | Runtime Behavior |
+|------|-------------|------------------|
+| `programmatic` | Explicit `CheckerExecutor` injected (automated tests or custom bridge) | Executes Checker with timeout/`AbortSignal`, validates output containment |
+| `agent_assisted` | `ANTIGRAVITY_SUBAGENT_AVAILABLE=1` or `ANTIGRAVITY_AGENT_TOOLS` includes `invoke_subagent` | Generates unbiased `CheckerInputPacket` (`harness handoff`) for agent-layer `invoke_subagent`; returns `fallback_required` if called programmatically without an executor |
+| `manual_fresh_session` | No programmatic executor and no subagent tool declared | Returns `fallback_required` with explicit fresh-session instructions; **never** silently substitutes Maker self-evaluation |
 
-### Option A: Subagent Delegation (Preferred)
+## Spawning the Independent Evaluator
 
-**Automated Execution (Required):** When spawning the Evaluator, the Generator MUST use the native Antigravity `invoke_subagent` tool. The subagent MUST be initiated with `checker-prompt.md` as its instructions and MUST NOT share the Generator's conversation history (to ensure independent evaluation). The Generator must wait for the subagent to write `evaluations/evaluation-report-<feature-id>-iter-<N>.md` before proceeding.
+### Option A: Native `invoke_subagent` Delegation (Preferred in Antigravity)
 
-When subagent tools are available (`define_subagent` / `invoke_subagent` or Antigravity subagent workflows):
+1. Maker completes self-verification, records evidence in `feature_list.json`, runs `harness transition self_verifying` and `harness submit --json`, writes `evaluation-request.md`, updates `loop-state.md`, and stops editing source files.
+2. Maker runs `harness handoff --json` to obtain the sanitized `CheckerInputPacket` (`makerHistoryIncluded: false`, `freshContextRequired: true`, bound `runId`, `iterationId`, `snapshotHash`, and expected artifact paths).
+3. Maker immediately spawns an independent Evaluator via `invoke_subagent` with `checker-prompt.md` as its system prompt and a fresh context, passing **only** the handoff binding and required input paths (no Maker rationale).
+4. Evaluator independently executes verification commands, inspects every diff, writes immutable `evaluations/evaluation-report-<feature-id>-iter-<N>.md` and `evaluations/evaluation-record-<feature-id>-iter-<N>.json`, applies the verdict strictly via `node dist/src/cli/index.js gate <record-path> --json`, and updates `loop-state.md`.
 
-1. Maker completes implementation, sets `status = "pending-review"` in `feature_list.json`, writes `evaluation-request.md`, updates `loop-state.md`, and stops editing code.
-2. Launch an independent Evaluator subagent with `checker-prompt.md` as its instructions and a fresh conversation context.
-3. Pass only the required inputs (`evaluation-request.md`, `feature_list.json`, `evaluator-rubric.md`, `clean-state-checklist.md`, `docs/`). Do not bias the subagent with Maker rationale.
-4. Wait for the Evaluator subagent to run commands independently, write `evaluations/evaluation-report-<feature-id>-iter-<N>.md`, and update `feature_list.json` and `loop-state.md`.
+### Option B: Manual Fresh-Session Fallback
 
-### Option B: Sequential Loop (Fallback)
+Only when `invoke_subagent` is unavailable on the current surface:
+1. Maker completes `harness submit --json`, generates `harness handoff --json`, and stops editing code.
+2. Open a **new Antigravity conversation** (fresh context), provide `checker-prompt.md` and the handoff packet, and run the Evaluator pass including `harness gate`.
+3. Resume the Maker session (`harness recover --json`) to address `FAIL` feedback or execute Step 9 handoff on `PASS`.
 
-Only if `invoke_subagent` is disabled or unavailable in the current surface:
+## Trust Boundary & Platform Constraints
 
-1. Maker finishes step 5 in `AGENTS.md` (before subagent invocation) and explicitly stops editing code.
-2. Start a **new conversation** (fresh context) in Antigravity, attach `checker-prompt.md` and `evaluation-request.md`, and run the Evaluator pass.
-3. Return to the Maker conversation (or open a fresh Maker session) to read `evaluations/evaluation-report-<feature-id>-iter-<N>.md` and either fix issues (`FAIL`) or complete handoff (`PASS`).
+- **Honest Local Boundary**: Under `workspace: "inherit"`, Maker and Checker share one OS account, filesystem, and Git credentials. Local runtime guards (`harness gate`, snapshot hashing, path containment, role checks) are deterministic engineering guardrails, **not** cryptographic isolation. Stronger isolation comes from fresh-context `invoke_subagent` (or `workspace: "branch"`) combined with GitHub Actions CI ([docs/CI-ENFORCEMENT.md](docs/CI-ENFORCEMENT.md)) and human-configured branch protection.
+- **Permission & Sandbox Policies**: Respect workspace boundaries and permission policies; never push to remotes or alter remote GitHub settings without explicit human approval.
+- **Evaluator Edit Scope**: Evaluator never edits application code; it writes only immutable `evaluations/` report/record files, invokes `harness gate`, and updates `loop-state.md` and `evaluatorNotes`.
+- **Context & File Hygiene**: Keep all source, test, script, and instruction files strictly `< 200` lines with pure LF (`\n`). Machine-readable state (`feature_list.json`, `.harness/*.json`, `.jsonl`) and immutable `evaluations/` artifacts are exempt from the 200-line cap.
 
-## Antigravity-Specific Constraints
+## Cross-Platform Command Execution (`bash`, `npm`)
 
-- **Permission & Sandbox Policies**: Respect the configured tool execution policy (`request-review`, `proceed-in-sandbox`, `always-proceed`) and workspace file boundaries. Never bypass sandbox checks or permission prompts.
-- **Evaluator Edit Scope**: During Checker runs, never modify application code. Only write `evaluations/evaluation-report-<feature-id>-iter-<N>.md`, `feature_list.json` (verdict/status/evidencePath fields), and `loop-state.md`.
-- **Context Discipline**: Follow progressive disclosure—read `AGENTS.md` first, then load linked docs and skills only as needed. Keep every file under 200 lines.
-- **No Unverified Claims**: Always paste real command output excerpts into `feature_list.json` and `evaluations/evaluation-report-<feature-id>-iter-<N>.md`.
-
-## Running Commands (`bash`, `npm`)
-
-- **macOS / Linux**: Run scripts directly via `bash init.sh`, `bash tools/audit-harness.sh .`, `npm run check`, and `npm test`.
+- **macOS / Linux**: Run `bash init.sh`, `bash tools/audit-harness.sh .`, `bash tools/ci-verify.sh .`, `npm run check`, `npm test`, `npm run test:e2e`.
 - **Windows (PowerShell / Antigravity Terminal)**:
-  - Prefer Git Bash (`"C:\Program Files\Git\bin\bash.exe" init.sh`) or WSL Bash if Ubuntu/WSL is active.
-  - Keep all `.sh` files saved with **LF** line endings (never CRLF) so Bash parses them cleanly across platforms.
-  - Run `npm` commands directly in PowerShell or Git Bash once a project `package.json` is added.
+  - Run `.sh` scripts through Git Bash: `& "C:\Program Files\Git\bin\bash.exe" -c "bash init.sh"`.
+  - Keep pure LF endings (`.gitattributes` enforces `eol=lf`) and `100755` executable mode (`git update-index --chmod=+x <script>`).
 
-## Differences from Claude Code and Codex
+## Portability Across Coding Agents
 
 | Area | Antigravity + Neon | Claude Code | Codex |
 |------|--------------------|-------------|-------|
-| Primary rule file | `AGENTS.md` / `GEMINI.md` (hierarchical) | `CLAUDE.md` | `AGENTS.md` |
-| Skills format | `skills/<name>/SKILL.md` (progressive) | `.claude/skills/` / slash commands | `skills/` / prompt templates |
-| Subagent isolation | Native subagents & swarms (`define_subagent` / `invoke_subagent`) | Task subagents | Thread / sandbox tasks |
-| Surfaces | Desktop App, IDE, `agy` CLI, Python SDK | Terminal CLI / IDE ext | Cloud sandbox / CLI |
-| Permissions | Global + per-project sandbox & command allowlists | Tool allowlists | Approval modes |
+| Primary rule file | `AGENTS.md` / `GEMINI.md` | `CLAUDE.md` | `AGENTS.md` |
+| Skills format | `skills/<name>/SKILL.md` | `.claude/skills/` | `skills/` |
+| Subagent isolation | `define_subagent` / `invoke_subagent` | Task subagents | Thread / sandbox tasks |
+| Runtime adapter | `AntigravityRuntimeAdapter` | Custom `PlatformAdapter` | Custom `PlatformAdapter` |
 
-When porting this harness to another agent, keep `AGENTS.md` and the Maker-Checker files unchanged and replace only this platform adapter file.
+To port Harness V2 to another agent platform, keep `AGENTS.md`, `src/domain/`, `src/runtime/`, and Maker-Checker prompts unchanged and implement a new `PlatformAdapter` plus platform guide.

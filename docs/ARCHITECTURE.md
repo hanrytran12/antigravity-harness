@@ -1,66 +1,91 @@
-# Architecture
+# Architecture — Antigravity Harness V2
 
-> Generic architecture template. Replace placeholder sections when initializing a concrete TypeScript/Node.js project.
+> Layered TypeScript/Node.js runtime architecture governing deterministic lifecycle control, quality gates, recovery, scope, and observability.
 
 ## System Overview
 
-- **Purpose**: `[Describe the system purpose and primary responsibilities here]`
-- **Runtime**: Node.js (TypeScript strict mode, ESM/named exports)
-- **Architectural Style**: Layered modular design with explicit dependency boundaries
+- **Purpose**: Provide a deterministic, crash-recoverable runtime layer coordinating the 6 engineering harness subsystems (Instructions, State, Verification, Scope, Session Lifecycle, Maker-Checker Loop).
+- **Runtime**: Node.js `>= 22.0.0`, TypeScript (`"strict": true`, ESM, named exports only, zero runtime npm dependencies; devDependencies limited to `typescript` and `@types/node`).
+- **Architectural Style**: Strictly acyclic layered architecture with every source module under 200 lines (`kebab-case`).
 
 ## Layer Diagram
 
 ```text
-+-------------------------------------------------------+
-|                   [Your system here]                  |
-|                                                       |
-|  [Interface / API / CLI Layer]                        |
-|               |                                       |
-|               v                                       |
-|  [Application / Use-Case Services Layer]              |
-|               |                                       |
-|               v                                       |
-|  [Domain Models & Pure Business Logic Layer]          |
-|               |                                       |
-|               v                                       |
-|  [Infrastructure / Storage / External Adapters Layer] |
-+-------------------------------------------------------+
++---------------------------------------------------------------+
+|  CLI Layer (`src/cli/`)                                       |
+|    index.ts, commands.ts, query-commands.ts                   |
++---------------------------------------------------------------+
+                               |
+                               v
++---------------------------------------------------------------+
+|  Runtime Control Layer (`src/runtime/`)                       |
+|    state-machine.ts, state-store.ts, state-validators.ts,     |
+|    state-verifier.ts, run-helpers.ts, quality-gate.ts,        |
+|    gate-applier.ts, recovery-coordinator.ts,                  |
+|    recovery-resume.ts, recovery-reconciler.ts,                |
+|    review-orchestrator.ts, bootstrap-verifier.ts,             |
+|    bootstrap-helpers.ts, context-planner.ts, scope-guard.ts,  |
+|    scope-helpers.ts, event-fs.ts, event-logger.ts,            |
+|    event-summary.ts                                           |
++---------------------------------------------------------------+
+                               |
+                               v
++---------------------------------------------------------------+
+|  Platform Adapter Layer (`src/adapters/`)                     |
+|    platform-adapter.ts, capability-detector.ts,               |
+|    antigravity-adapter.ts                                     |
++---------------------------------------------------------------+
+                               |
+                               v
++---------------------------------------------------------------+
+|  Domain Layer (`src/domain/`) — Pure Rules & Schemas          |
+|    types.ts, transitions.ts, evaluation-schema.ts             |
++---------------------------------------------------------------+
+                               |
+                               v
++---------------------------------------------------------------+
+|  Shared Layer (`src/shared/`) — OS & Security Primitives      |
+|    errors.ts, atomic-fs.ts, lock-inspector.ts,                |
+|    workspace-lock.ts, path-guard.ts, snapshot-hash.ts,        |
+|    redactor.ts                                                |
++---------------------------------------------------------------+
 ```
 
 ### Layer Boundary Rules
-- Outer layers may depend on inner layers; inner layers must never import outer layers.
-- Domain logic stays pure and free of framework or I/O dependencies.
-- Cross-cutting concerns (logging, config, errors) live in a dedicated shared module.
 
-## Data Flow
+- Dependencies flow strictly downward (`cli -> runtime -> adapters -> domain -> shared`, with `cli/query-commands.ts` also invoking `adapters/` directly and `adapters/` never importing `runtime/`); zero circular imports (including type-only cycles).
+- `src/domain/` stays pure with zero filesystem, process, or network I/O.
+- Cross-cutting primitives (typed `HarnessErrorCode`, atomic temp+fsync+rename writes, exclusive `wx` locks, symlink-safe path containment, deterministic SHA-256 snapshot hashing, secret redaction) live exclusively in `src/shared/`.
+
+## Deterministic 14-Phase Lifecycle
 
 ```text
-[Client / Trigger]
-    -> [Input Validation & Auth]
-    -> [Application Service]
-    -> [Domain Logic]
-    -> [Persistence / External Adapter]
-    -> [Structured Log + Response]
+idle -> bootstrap -> planning -> implementing -> self_verifying
+     -> checkpointed -> awaiting_review -> under_review -> quality_gate
+        |-- PASS -> final_verifying -> completed -> (activeRun cleared -> idle)
+        |-- FAIL (within budget) -> retrying -> implementing
+        |-- FAIL / infra exhausted -> escalated (human required)
+        +-- corrupt artifact / crash -> recovering (Maker locked out)
 ```
 
-- `[Describe primary read/write paths, event flows, and error propagation here]`
+- **Feature Statuses** (`feature_list.json`): `pending`, `pending-review`, `failed`, `pass`. Direct `pending -> pass` is rejected (`ERR_DIRECT_PASS_FORBIDDEN`).
+- **Role Boundaries**: Maker cannot transition into protected review/completion phases (`awaiting_review`, `under_review`, `quality_gate`, `completed`) or escape `escalated`/`recovering` phases (`ERR_SELF_APPROVAL_FORBIDDEN` / `ERR_ILLEGAL_TRANSITION`).
 
-## Storage Layout
+## Canonical State & Storage Layout
 
-- **Primary Data Store**: `[Database / file store / external API placeholder]`
-- **Configuration**: Environment variables validated at startup (never committed; see `.gitignore`)
-- **Harness State Files**: Root JSON/Markdown artifacts (`feature_list.json`, `progress.md`, `session-handoff.md`, `loop-state.md`) and immutable per-iteration reports in `evaluations/evaluation-report-<feature-id>-iter-<N>.md`
-
-## Logging Strategy
-
-- Emit structured JSON logs to `stdout`/`stderr` (see `docs/RELIABILITY.md` for schema).
-- Include correlation/request IDs, service name, operation name, duration, and error context.
-- Never log secrets, credentials, or raw PII.
+| Path | Role | Mutability / Persistence |
+|------|------|--------------------------|
+| `.harness/runtime-state.json` | Canonical active run, phase history, retry budgets, checkpoints, `appliedVerdictKeys`, completed runs | Atomic temp + `fsync` + rename under workspace lock |
+| `.harness/lock.json` | Exclusive (`wx`) lock (`lockId`, `pid`, `heartbeatAt`, `ttlMs`) | Stale recovery only on dead PID, expired TTL, or corrupt file past `2s` grace window |
+| `feature_list.json` | Canonical feature catalog (`schemaVersion: "2.0.0"`, v1 auto-migrated) | Atomic JSON persistence |
+| `.harness/context-manifest.json` | Progressive-disclosure startup context manifest | Generated via `harness context --persist` / `startFeature` |
+| `.harness/events/run-<runId>.jsonl` | Append-only redacted lifecycle & command execution events | Archived to `.harness/archive/events/` after completion |
+| `evaluations/evaluation-report-<id>-iter-<N>.md` & `evaluation-record-<id>-iter-<N>.json` | Immutable per-iteration Evaluator evidence & machine-readable record | Exclusive create (`wx`); never overwritten |
+| `plans/<feature-id>.md` | Feature acceptance criteria & declared `Planned Files` scope globs | Required before `implementing` |
+| `loop-state.md`, `progress.md`, `session-handoff.md`, `quality-document.md` | Human-readable projections synchronized at iteration/feature boundaries | Strictly `< 200` lines; old history archived under `.harness/archive/` |
 
 ## Maker-Checker Integration
 
-The harness integrates independent verification directly into the development lifecycle:
-
-1. **Generator (Maker)** operates on application source files and submits `evaluation-request.md` + `"pending-review"` status in `feature_list.json`.
-2. **Evaluator (Checker)** reads architectural boundaries from this document, inspects diffs for layer violations, runs independent verification scripts, and records `PASS`/`FAIL` in `evaluations/evaluation-report-<feature-id>-iter-<N>.md`.
-3. **Architecture Enforcement**: Any layer boundary violation, forbidden import, or file exceeding 200 lines triggers an Evaluator `FAIL` that loops back to the Maker until resolved.
+1. **Maker** advances `start -> planning -> implementing -> self_verifying -> submit`, binding a byte-length-framed SHA-256 `snapshotHash`, then exports a sanitized `CheckerInputPacket` via `harness handoff`.
+2. **Checker** runs independently, writes both `.md` report and `.json` record inside `evaluations/` (validated against traversal and symlink escapes), and invokes `harness gate <record>` which verifies schema, identity, live snapshot hash, rubric pass thresholds, mandatory command statuses, and absence of blocking issues before authorizing `PASS`.
+3. **Architecture Enforcement**: Any layer violation, circular import, `any` usage, CRLF regression, or source/script/doc file `>= 200` lines triggers an Evaluator `FAIL` or CI failure.

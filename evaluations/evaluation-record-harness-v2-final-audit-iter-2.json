@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "harness-v2-final-audit",
+  "runId": "run-20261202044547-0266788b",
+  "iteration": 2,
+  "iterationId": "harness-v2-final-audit-iter-2",
+  "evaluatedAt": "2026-12-02T05:27:05.650Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "PASS",
+  "snapshotHash": "sha256:f1318ce77cae3500e06589739650fdf9010ac739d4b350d809dcba290a1f5568",
+  "gitHead": "370af1f65e454acfbeffed37e7255a31a3767f77",
+  "reportPath": "evaluations/evaluation-report-harness-v2-final-audit-iter-2.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 5,
+    "documentationQuality": 5,
+    "stateManagement": 5,
+    "verificationMechanisms": 5,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 5
+  },
+  "commands": [
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "sha256:f1318ce77cae3500e06589739650fdf9010ac739d4b350d809dcba290a1f5568, fileCount=95, gitHead=370af1f65e454acfbeffed37e7255a31a3767f77"
+    },
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit passed with 0 errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly with 0 errors"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 80 | suites 23 | pass 80 | fail 0 (HarnessV2ScaffoldAndDocsAudit 3/3 PASS)"
+    },
+    {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 20 | suites 4 | pass 20 | fail 0 (5.64 s)"
+    },
+    {
+      "command": "bash tools/ci-verify.sh --static .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 18 | Failed: 0"
+    },
+    {
+      "command": "bash tools/ci-verify.sh --state .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 2 | Failed: 0"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js bootstrap --verify-only --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "ok=true, mode=verify, pass=27, fail=0, skip=1, na=0"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 30 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 19 | Failed: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid=true, issues=[], activeFeatureId=harness-v2-final-audit, activePhase=awaiting_review, pass=12, pending-review=1"
+    },
+    {
+      "command": "node dist/src/cli/index.js scope-check --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "inScope=true, hasDeclaredScope=true, checkedFiles=22, violations=[]"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [],
+    "nonBlocking": [
+      "Complete Generator Step 9 post-PASS handoff: update progress.md, session-handoff.md, clean-state-checklist.md (currently references Feature 9 and 77 tests), and quality-document.md L10 (12/13 -> 13/13 features pass; optionally add Feature 10 to the score table and clarify L40-44 historical scope matching docs/E2E-VERIFICATION.md §3), remove transient evaluation-request.md, run harness events --archive --json and harness context --persist --json, and commit cleanly.",
+      "tests/scaffold-verification.test.ts is 195 lines (5 lines below the <200-line ceiling); split doc-audit assertions into a sibling test file if adding more checks later (optionally also assert pkt.freshContextRequired === true in Test 1)."
+    ]
+  }
+}

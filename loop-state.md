@@ -4,10 +4,10 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: ci-quality-enforcement
-- Name: CI & Final Enforcement
+- ID: harness-v2-final-audit
+- Name: Harness Self-Audit & Documentation
 - Status (pending/pending-review/pass/failed): pass
-- Active Role: generator (Evaluator Iteration 2 PASS authorized via V2 gate; ready for Step 9 handoff, +x staging of `tools/ci-verify.sh`, clean-state commit, and next feature `harness-v2-final-audit`)
+- Active Role: generator (Iteration 2 PASS via V2 quality gate; runId=run-20261202044547-0266788b completed — ready for Step 9 handoff & clean commit)
 
 ## Iteration History
 
@@ -112,5 +112,23 @@
 - Issues: None (Blocking: 0; Avg 4.67/5, min score 4, Evidence 4 SPECIFIC; V2 gate authorized -> `status=pass`, `finalPhase=completed`; live `bash tools/ci-verify.sh .` 28/0 + Probes A1-A3, B1-B11, C1-C3 PASS; 5 minor non-blocking observations incl. `--chmod=+x` staging of `tools/ci-verify.sh` noted in report)
 - Fixes applied: Resolved all 3 Iter 1 blocking issues + 4 non-blocking observations (replaced `if ( ... )` fail-open subshell with per-gate `run_gate()`, added PyYAML + Node YAML syntax & case-insensitive/quoted `continue-on-error` validation, required `init.sh` + `-x` check, preserved failure diagnostics to `stderr`, set `cancel-in-progress` non-main, resolved `REPO_ROOT` via `fileURLToPath`, added full-pipeline positive/negative + unmasked `ERR_QUALITY_GATE_FAILED` + edge diagnostic tests; `ci-verify.sh` 176 lines, `ci-workflow.test.ts` 181 lines, 77/77 PASS).
 
+### harness-v2-final-audit — Iteration 1
+- Started at: 2026-12-02T11:45:47+07:00
+- Generator finished at: 2026-12-02T12:00:02+07:00
+- Evaluator finished at: 2026-12-02T12:11:00+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-harness-v2-final-audit-iter-1.md](evaluations/evaluation-report-harness-v2-final-audit-iter-1.md) (record: `evaluations/evaluation-record-harness-v2-final-audit-iter-1.json`)
+- Issues: Avg 4.33/5 (Criterion 3 = 2/5 < 3, Evidence = 4/5 SPECIFIC; V2 gate -> `status=failed`, `phase=retrying`). 3 blocking AC1 documentation contradictions: (1) `quality-document.md` L17-18 reports `4 / 5` instead of actual `4 / 4` for `quality-gate-enforcement` Iter 3 & `antigravity-runtime-adapter` Iter 2; (2) `docs/ARCHITECTURE.md` L14-37 inverts layer arrow (`adapters -> runtime` vs actual `src/runtime/review-orchestrator.ts -> src/adapters/`) and L60-69 omits `final_verifying` from the 14-phase diagram; (3) `docs/RELIABILITY.md` L10-27 nests `command`/`exitCode` in `details` & uses `.json` `evidenceRef` vs actual top-level `RuntimeEvent` fields + `.md` report ref, and `docs/E2E-VERIFICATION.md` L43-53 omits Features 8-9 & overstates `harness gate` JSON usage for Features 1-2. 2 non-blocking polish items noted in report.
+- Fixes applied: Created `README.md`, aligned `AGENTS.md`, `ANTIGRAVITY.md`, `docs/{ARCHITECTURE,PRODUCT,RELIABILITY}.md`, `maker-prompt.md`, `checker-prompt.md`, `evaluator-rubric.md`, `quality-document.md`, and `skills/harness-creator/SKILL.md` to V2 runtime & policy refinement (all < 120 lines, pure LF, zero obsolete root `evaluation-report.md` or template placeholders), and added `tests/scaffold-verification.test.ts` (3/3 PASS; 80/80 total across 23 suites).
+
+### harness-v2-final-audit — Iteration 2
+- Started at: 2026-12-02T12:13:25+07:00
+- Generator finished at: 2026-12-02T12:19:24+07:00
+- Evaluator finished at: 2026-12-02T12:27:05+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-harness-v2-final-audit-iter-2.md](evaluations/evaluation-report-harness-v2-final-audit-iter-2.md) (record: `evaluations/evaluation-record-harness-v2-final-audit-iter-2.json`)
+- Issues: None (Blocking: 0; Avg 4.89/5, min score 4, Evidence 5 SPECIFIC; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 2 minor non-blocking Step 9 / headroom observations noted in report)
+- Fixes applied: Resolved all 3 Iter 1 blocking contradictions + both non-blocking items (`quality-document.md` exact `4 / 4` scores; `docs/ARCHITECTURE.md` `cli -> runtime -> adapters -> domain -> shared` & 14th phase `final_verifying`; `docs/RELIABILITY.md` top-level `command`/`exitCode` + `.md` `evidenceRef`; `docs/E2E-VERIFICATION.md` §3 Features 1-9 + F1-2 clarification; `README.md` `package-lock.json`; expanded `tests/scaffold-verification.test.ts` 195 lines asserting all 14 phases, `isValidRuntimeEvent()`, score parity, handoff/archive, and post-migration audit; 80/80 PASS across 23 suites).
+
 ## Next Action
-- Generator completes Step 9 post-PASS handoff for `ci-quality-enforcement` (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, remove transient `evaluation-request.md`, stage `tools/ci-verify.sh` as `100755` via `git update-index --chmod=+x tools/ci-verify.sh`, commit cleanly), then proceeds to `harness-v2-final-audit`.
+- Feature `harness-v2-final-audit` (final V2 feature, `13/13` `pass`) approved via V2 quality gate (`4.89 / 5.00`). Generator may complete Step 9 post-PASS handoff (`progress.md`, `session-handoff.md`, `clean-state-checklist.md`, `quality-document.md` L10, remove transient `evaluation-request.md`, run `harness events --archive --json` & `harness context --persist --json`, re-verify, and commit cleanly).

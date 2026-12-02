@@ -1,15 +1,11 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-02T04:45:46.835Z",
+  "generatedAt": "2026-12-02T05:30:27.226Z",
   "activeRun": null,
-  "activeFeatureId": "harness-v2-final-audit",
+  "activeFeatureId": null,
   "activePlanPath": null,
-  "acceptanceCriteria": [
-    "AGENTS.md, ANTIGRAVITY.md, README.md, docs/, maker/checker prompts, and SKILL.md are updated and contradiction-free",
-    "Trust model, limitations, 200-line policy refinement, and v1->v2 migration path are documented",
-    "A newly scaffolded project cleanly runs the upgraded v2 lifecycle and passes all audits"
-  ],
-  "nextEligibleFeatureId": "harness-v2-final-audit",
+  "acceptanceCriteria": [],
+  "nextEligibleFeatureId": null,
   "blockedFeatures": [],
   "essentialFiles": [
     "AGENTS.md",

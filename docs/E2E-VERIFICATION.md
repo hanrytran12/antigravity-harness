@@ -42,12 +42,14 @@ Run with `npm run test:e2e` (also executed as part of `npm test`).
 
 ## 3. Real Antigravity Subagent Integration Runs (Observed)
 
-Real fresh-context `invoke_subagent` Evaluator runs (using `checker-prompt.md` + `harness gate`) have been executed and archived immutably in `evaluations/` for every completed V2 feature:
+Real fresh-context `invoke_subagent` Evaluator runs (`checker-prompt.md`) have been executed and archived immutably in `evaluations/` for every completed V2 feature (Features 1–2 archived `.md` reports prior to live `harness gate` JSON record adoption in Features 3–9):
 
 - `runtime-state-machine`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-runtime-state-machine-iter-2.md`)
 - `quality-gate-enforcement`: Iter 1 FAIL -> Iter 2 FAIL -> Iter 3 PASS (`evaluations/evaluation-report-quality-gate-enforcement-iter-3.md`)
-- `antigravity-runtime-adapter`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md`)
-- `runtime-recovery`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-runtime-recovery-iter-2.md`)
-- `safe-bootstrap`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-safe-bootstrap-iter-2.md`)
-- `context-planning-management`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-context-planning-management-iter-2.md`)
-- `runtime-observability`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-runtime-observability-iter-2.md`)
+- `antigravity-runtime-adapter`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-antigravity-runtime-adapter-iter-2.md`, `harness gate` record)
+- `runtime-recovery`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-runtime-recovery-iter-2.md`, `harness gate` record)
+- `safe-bootstrap`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-safe-bootstrap-iter-2.md`, `harness gate` record)
+- `context-planning-management`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-context-planning-management-iter-2.md`, `harness gate` record)
+- `runtime-observability`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-runtime-observability-iter-2.md`, `harness gate` record)
+- `lifecycle-e2e-testing`: Iter 1 PASS (`evaluations/evaluation-report-lifecycle-e2e-testing-iter-1.md`, `harness gate` record)
+- `ci-quality-enforcement`: Iter 1 FAIL -> Iter 2 PASS (`evaluations/evaluation-report-ci-quality-enforcement-iter-2.md`, `harness gate` record)
