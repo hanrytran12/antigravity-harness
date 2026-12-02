@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "updatedAt": "2026-12-02T01:27:14.213Z",
+  "updatedAt": "2026-12-02T01:57:38.879Z",
   "activeRun": null,
   "completedRuns": [
     {
@@ -41,6 +41,23 @@
         "iteration": 2,
         "snapshotHash": "sha256:2a210dd4db0459f2d3813577101ca559ce3b577b8eec3935001f8e83f96a0e0a",
         "timestamp": "2026-12-02T01:27:14.213Z",
+        "note": "quality gate authorized PASS"
+      }
+    },
+    {
+      "runId": "run-20261202012919-902d2503",
+      "featureId": "context-planning-management",
+      "outcome": "pass",
+      "iterations": 2,
+      "finishedAt": "2026-12-02T01:57:38.879Z",
+      "verdictKey": "run-20261202012919-902d2503:context-planning-management-iter-2:evaluations/evaluation-record-context-planning-management-iter-2.json",
+      "postGateCheckpoint": {
+        "checkpointId": "chk-20261202015738-30f7d002",
+        "stage": "post_gate",
+        "phase": "completed",
+        "iteration": 2,
+        "snapshotHash": "sha256:33f4d7a20121e14406933ed43aa3ae6dec98866542ccfbbf0e83a88b04756cea",
+        "timestamp": "2026-12-02T01:57:38.879Z",
         "note": "quality gate authorized PASS"
       }
     }

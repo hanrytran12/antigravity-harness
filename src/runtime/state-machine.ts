@@ -21,6 +21,7 @@ import {
   type LockCheckOptions,
   type LockInspection
 } from "../shared/workspace-lock.js";
+import { buildStartupContextManifest, assertPlanningReady } from "./context-planner.js";
 import { applyQualityGateVerdict, type ApplyGateResult } from "./gate-applier.js";
 import {
   assertDependenciesSatisfied,
@@ -103,8 +104,12 @@ export class RuntimeController {
       const nowIso = new Date(this.now()).toISOString();
       const activeRun = createInitialRun(feature, nowIso, budgets);
       feature.lastRunId = activeRun.runId;
+      const nextState: RuntimeState = { ...state, updatedAt: nowIso, activeRun };
+      // Validate plan containment & build manifest BEFORE persisting any state files
+      buildStartupContextManifest(this.repoRoot, { persist: false, catalog, state: nextState, now: this.now });
       saveFeatureCatalog(this.repoRoot, catalog);
-      saveRuntimeState(this.repoRoot, { ...state, updatedAt: nowIso, activeRun });
+      saveRuntimeState(this.repoRoot, nextState);
+      buildStartupContextManifest(this.repoRoot, { persist: true, catalog, state: nextState, now: this.now });
       return activeRun;
     });
   }
@@ -119,6 +124,9 @@ export class RuntimeController {
       const state = loadRuntimeState(this.repoRoot);
       const active = requireActiveRun(state);
       assertLegalPhaseTransition(active.phase, targetPhase, actor);
+      if ((active.phase === "planning" || active.phase === "retrying") && targetPhase === "implementing") {
+        assertPlanningReady(this.repoRoot, findFeatureOrThrow(loadFeatureCatalog(this.repoRoot).features, active.featureId));
+      }
       if (targetPhase === "idle") {
         const feat = findFeatureOrThrow(loadFeatureCatalog(this.repoRoot).features, active.featureId);
         if (feat.status === "pending-review") {

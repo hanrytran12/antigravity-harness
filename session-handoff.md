@@ -3,20 +3,20 @@
 ## Last Session: 2026-12-02
 
 ### What Was Accomplished
-- Completed Feature 5 (`safe-bootstrap`) through the live V2 runtime lifecycle: Iteration 1 FAIL (`4.00/5`) caught JSON-object validation, `runCommands:false` setup guard, script exec-bit check, and `audit-harness.sh` whitespace parity; Iteration 2 **PASS** (`4.89 / 5.00`, min `4/5`, Evidence `5/5`, 22/22 adversarial re-probes PASS, `harness gate` authorized -> `status: "pass"`, `completedRuns: 3`).
-- Delivered read-only `init.sh` + explicit `--setup` (`npm ci`), `bootstrap-helpers.ts` + `bootstrap-verifier.ts`, CLI `bootstrap [--setup|--verify-only]`, `30/30` `test-init.sh`, `19/19` `test-audit-harness.sh`, and `39/39` unit tests.
+- Completed Feature 6 (`context-planning-management`) through the live V2 runtime lifecycle: Iteration 1 FAIL (`4.00/5`) caught non-git fail-open detection, UTF-8 octal mangling, persisted Maker approval bypass, `startFeature()` atomicity, `retrying -> implementing` planning bypass, and glob/markdown flaws; Iteration 2 **PASS** (`4.89 / 5.00`, min `4/5`, Evidence `5/5`, 10/10 adversarial re-probes PASS, `harness gate` authorized -> `status: "pass"`, `completedRuns: 4`).
+- Delivered `context-planner.ts`, `scope-helpers.ts`, `scope-guard.ts`, `state-validators.ts`, CLI `context`/`scope-check`/`scope-approve`, and `45/45` unit tests across 14 suites.
 
 ### What Remains
-- Remaining V2 features (P1/P2): `context-planning-management`, `runtime-observability`, `lifecycle-e2e-testing`, `ci-quality-enforcement`, `harness-v2-final-audit`.
+- Remaining V2 features (P1/P2): `runtime-observability`, `lifecycle-e2e-testing`, `ci-quality-enforcement`, `harness-v2-final-audit`.
 
 ### Blockers
 - None.
 
 ### Next Steps
-- Implement Feature 6 (`context-planning-management`) via the live V2 runtime lifecycle (`harness start context-planning-management`).
+- Implement Feature 7 (`runtime-observability`) via the live V2 runtime lifecycle (`harness start runtime-observability`).
 
 ### Loop State
-- Current feature: `safe-bootstrap` (Safe Bootstrap & Verification) - next pending: `context-planning-management`
+- Current feature: `context-planning-management` (Context & Planning Management) - next pending: `runtime-observability`
 - Current status (pending/pending-review/pass/failed): `pass`
-- Last evaluator verdict: `PASS` (4.89 / 5.00 at `2026-12-02T08:26:23+07:00`)
+- Last evaluator verdict: `PASS` (4.89 / 5.00 at `2026-12-02T08:56:00+07:00`)
 - Loop iterations so far: 2

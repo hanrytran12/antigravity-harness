@@ -642,13 +642,92 @@
         "Changed files are validated against active feature scope with unexpected expansion reported",
         "Plans and minimal context manifest survive session interruption"
       ],
-      "status": "pending",
-      "evidencePath": null,
-      "evidence": null,
-      "testedAt": null,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "loopIterations": 0
+      "status": "pass",
+      "evidencePath": "evaluations/evaluation-report-context-planning-management-iter-2.md",
+      "evidence": {
+        "iteration": 2,
+        "runId": "run-20261202012919-902d2503",
+        "snapshotHash": "sha256:33f4d7a20121e14406933ed43aa3ae6dec98866542ccfbbf0e83a88b04756cea",
+        "gitHead": "0be7c14cf82a1271e406e5295c52e36365795a71",
+        "files": [
+          "plans/context-planning-management.md",
+          "src/domain/types.ts",
+          "src/runtime/state-validators.ts",
+          "src/runtime/state-store.ts",
+          "src/runtime/state-machine.ts",
+          "src/runtime/context-planner.ts",
+          "src/runtime/scope-helpers.ts",
+          "src/runtime/scope-guard.ts",
+          "src/cli/commands.ts",
+          "src/cli/index.ts",
+          "tests/fixture-helper.ts",
+          "tests/context-planning.test.ts",
+          "tests/scope-guard.test.ts"
+        ],
+        "iteration2Fixes": [
+          "Switched detectChangedFiles() to NUL-delimited git -c core.quotepath=false status --porcelain -z -uall and failed closed (ERR_SCOPE_VIOLATION) on git errors/non-git dirs",
+          "Rejected Maker/runtime/empty/invalid approvedScopeExpansions in both state-validators.ts and scope-guard.ts (restricting approvedBy strictly to human|evaluator)",
+          "Validated startup manifest & plan containment BEFORE persisting feature_list.json/runtime-state.json in startFeature(), and enforced assertPlanningReady() on retrying->implementing as well as planning->implementing",
+          "Decomposed scope-helpers.ts (132 lines) & state-validators.ts (105 lines) with token-scanning glob compiler (zero control-char placeholders), strict control-char/***/colon rejection, and safe markdown planned-file normalizer",
+          "Validated acceptanceCriteria in state-validators.ts, excluded empty plans from activePlanPath, threw ERR_PATH_CONTAINMENT on unsafe activeFeature.id, materialized live .harness/context-manifest.json, and expanded tests covering all 11 Iter 1 probes"
+        ],
+        "tests": {
+          "newTestNames": [
+            "blocks planning->implementing and retrying->implementing when acceptanceCriteria or plan is missing/empty",
+            "rejects symlinked plans/ and plan files atomically on startFeature and rejects unsafe feature ids",
+            "blocks unresolved dependencies, rejects corrupt schema fields, and keeps context read-only unless --persist",
+            "matches globs accurately (?, metachars, **, **/) and rejects control chars, ***, colons, and traversal",
+            "detects out-of-scope edits, blocks Maker/runtime/tampered scope approvals, and allows human approvals",
+            "fails closed in non-git dirs and accurately detects git renames, deletes, spaces, and non-ASCII paths"
+          ],
+          "total": "45/45 PASS across 14 suites"
+        },
+        "commands": [
+          {
+            "command": "npm run check",
+            "exitCode": 0,
+            "summary": "tsc --noEmit passed"
+          },
+          {
+            "command": "npm test",
+            "exitCode": 0,
+            "summary": "45/45 PASS across 14 suites"
+          },
+          {
+            "command": "bash init.sh",
+            "exitCode": 0,
+            "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0"
+          },
+          {
+            "command": "bash tools/audit-harness.sh .",
+            "exitCode": 0,
+            "summary": "Passed: 35 | Failed: 0"
+          },
+          {
+            "command": "bash tools/test-init.sh && bash tools/test-audit-harness.sh",
+            "exitCode": 0,
+            "summary": "30/0 & 19/0 PASS"
+          },
+          {
+            "command": "node dist/src/cli/index.js verify --json",
+            "exitCode": 0,
+            "summary": "valid=true, activeFeatureId=context-planning-management, activePhase=awaiting_review"
+          },
+          {
+            "command": "node dist/src/cli/index.js scope-check --json",
+            "exitCode": 0,
+            "summary": "inScope=true, hasDeclaredScope=true, violations=[]"
+          }
+        ]
+      },
+      "testedAt": "2026-12-02T01:49:28.510Z",
+      "verifiedBy": "evaluator",
+      "verifiedAt": "2026-12-02T01:56:39.501Z",
+      "loopIterations": 2,
+      "lastRunId": "run-20261202012919-902d2503",
+      "snapshotHash": "sha256:33f4d7a20121e14406933ed43aa3ae6dec98866542ccfbbf0e83a88b04756cea",
+      "evaluationRecordPath": "evaluations/evaluation-record-context-planning-management-iter-2.json",
+      "evaluatorNotes": "Iteration 1 FAIL (Avg 4.00/5, Criteria 4 & 5 = 2/5 < 3, Evidence 4/5 SPECIFIC; V2 gate -> status=failed, phase=retrying; 5 blocking issues). Iteration 2 PASS (Avg 4.89/5, min 4/5, Evidence 5/5 SPECIFIC; V2 gate authorized -> status=pass, phase=completed, record=evaluations/evaluation-record-context-planning-management-iter-2.json): All 5 Iter 1 blocking issues and all 3 technical non-blocking observations resolved and independently verified via npm check/build/test (45/45 across 14 suites), init.sh (27/0/1/0 read-only), audit-harness.sh (35/0), test-init.sh (30/0), test-audit-harness.sh (19/0), CLI verify (valid=true pre- and post-PASS), snapshot (sha256:33f4d7a20121e14406933ed43aa3ae6dec98866542ccfbbf0e83a88b04756cea, 71 files, verbatim gitHead 0be7c14cf82a1271e406e5295c52e36365795a71), context, scope-check (inScope=true, checkedFiles=20, violations=[]), static hygiene (104 files, 45 TS files <200 lines max 197, 0 CRLF, 0 any, 0 cycles, clean layers), and 10/10 independent adversarial probes in isolated temp dirs (non-git fail-closed, git -c core.quotepath=false --porcelain -z RM/UTF-8/spaces/Japanese/1-char/cross-scope rename, tampered approvedScopeExpansions & actor boundaries, atomic startFeature symlink/dangling/file rejection & full-lifecycle retrying->implementing planning gate, token-scanning glob compiler & 7 real plans/*.md, schema acceptanceCriteria & empty-plan/unsafe-ID/live manifest, symlink plan scope attack, dependency gating edges, CLI flag/CSV atomicity/lock contention). 5 minor non-blocking observations noted in evaluations/evaluation-report-context-planning-management-iter-2.md."
     },
     {
       "id": "runtime-observability",

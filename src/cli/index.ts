@@ -26,6 +26,9 @@ const USAGE = [
   "  resume                              Recover stale lock if present and inspect resumable state",
   "  recover                             Idempotently recover interrupted transactions and checkpoints",
   "  bootstrap [--setup|--verify-only]   Run safe read-only verification or explicit lockfile setup",
+  "  context [--persist]                 Build minimal progressive-disclosure startup context manifest",
+  "  scope-check [--files a,b]           Validate changed files against active feature scope",
+  "  scope-approve --file <p> --reason <t> Record explicit human approval for material scope expansion",
   "  verify                              Validate canonical state integrity and invariants"
 ].join("\n");
 
@@ -68,10 +71,14 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       flags.setup = "true";
     } else if (token === "--verify-only") {
       flags["verify-only"] = "true";
+    } else if (token === "--persist") {
+      flags.persist = "true";
     } else if (
       token === "--root" ||
       token === "--reason" ||
       token === "--snapshot" ||
+      token === "--files" ||
+      token === "--file" ||
       token === "--max-iterations" ||
       token === "--max-self-verify" ||
       token === "--max-infra"

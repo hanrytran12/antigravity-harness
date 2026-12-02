@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-02T01:59:28.625Z",
+  "activeRun": null,
+  "activeFeatureId": "runtime-observability",
+  "activePlanPath": null,
+  "acceptanceCriteria": [
+    "Structured JSONL events capture run/feature/iteration/role/phase/outcome/commands/retries/escalations",
+    "Complete feature lifecycle can be reconstructed from recorded events",
+    "Secrets and sensitive patterns are redacted before persistence",
+    "Historical events archive separately from active startup context"
+  ],
+  "nextEligibleFeatureId": "runtime-observability",
+  "blockedFeatures": [
+    {
+      "featureId": "lifecycle-e2e-testing",
+      "unresolvedDependencies": [
+        "runtime-observability"
+      ]
+    },
+    {
+      "featureId": "ci-quality-enforcement",
+      "unresolvedDependencies": [
+        "lifecycle-e2e-testing"
+      ]
+    },
+    {
+      "featureId": "harness-v2-final-audit",
+      "unresolvedDependencies": [
+        "runtime-observability",
+        "lifecycle-e2e-testing",
+        "ci-quality-enforcement"
+      ]
+    }
+  ],
+  "essentialFiles": [
+    "AGENTS.md",
+    "ANTIGRAVITY.md",
+    "session-handoff.md",
+    "loop-state.md",
+    "feature_list.json"
+  ],
+  "docPointers": [
+    "docs/ARCHITECTURE.md",
+    "docs/PRODUCT.md",
+    "docs/RELIABILITY.md"
+  ],
+  "excludedPatterns": [
+    "evaluations/**",
+    ".harness/archive/**",
+    "plans/<inactive-features>.md"
+  ]
+}

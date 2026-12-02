@@ -44,6 +44,13 @@ export interface RetryAttemptRecord {
   readonly reason: string;
 }
 
+export interface ScopeExpansionApproval {
+  readonly timestamp: string;
+  readonly files: string[];
+  readonly reason: string;
+  readonly approvedBy: ActorRole;
+}
+
 export interface FeatureRecord {
   id: string;
   name: string;
@@ -112,6 +119,7 @@ export interface ActiveRunState {
   readonly checkpoints?: CheckpointRecord[];
   readonly retryHistory?: RetryAttemptRecord[];
   readonly appliedVerdictKeys?: string[];
+  readonly approvedScopeExpansions?: ScopeExpansionApproval[];
   readonly escalationReason?: string | null;
   readonly lastErrorCode: string | null;
   readonly lastErrorMessage: string | null;

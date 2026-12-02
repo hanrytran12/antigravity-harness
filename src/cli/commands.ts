@@ -3,7 +3,9 @@ import * as path from "node:path";
 import { buildCheckerInputPacket, detectAntigravityCapabilities } from "../adapters/antigravity-adapter.js";
 import { isExecutionPhase } from "../domain/transitions.js";
 import { runBootstrapVerification } from "../runtime/bootstrap-verifier.js";
+import { buildStartupContextManifest } from "../runtime/context-planner.js";
 import { RecoveryCoordinator } from "../runtime/recovery-coordinator.js";
+import { approveScopeExpansion, checkFeatureScope } from "../runtime/scope-guard.js";
 import { RuntimeController } from "../runtime/state-machine.js";
 import { loadFeatureCatalog } from "../runtime/state-store.js";
 import { HarnessError } from "../shared/errors.js";
@@ -19,9 +21,7 @@ export interface DispatchInput {
 
 export function dispatchCliCommand(input: DispatchInput): { readonly exitCode: number; readonly payload: unknown } {
   const { command, arg1, extra, root, flags } = input;
-  if (command !== "bootstrap" && (flags.setup === "true" || flags["verify-only"] === "true")) {
-    throw new HarnessError("ERR_CLI_USAGE", `Flags --setup / --verify-only are only valid for 'bootstrap', not '${command}'`);
-  }
+  assertFlagsForCommand(command, flags);
   const controller = new RuntimeController(root);
   const recovery = new RecoveryCoordinator(root);
 
@@ -103,6 +103,31 @@ export function dispatchCliCommand(input: DispatchInput): { readonly exitCode: n
       const report = runBootstrapVerification(root, { mode });
       return { exitCode: report.ok ? 0 : 1, payload: { ok: report.ok, data: report } };
     }
+    case "context": {
+      assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
+      const manifest = buildStartupContextManifest(root, { persist: flags.persist === "true" });
+      return { exitCode: 0, payload: { ok: true, data: manifest } };
+    }
+    case "scope-check": {
+      assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
+      const changedFiles = flags.files !== undefined ? parseCsvFlag("files", flags.files) : undefined;
+      const report = checkFeatureScope(root, { changedFiles });
+      return {
+        exitCode: report.inScope ? 0 : 1,
+        payload: report.inScope
+          ? { ok: true, data: report }
+          : { ok: false, code: "ERR_SCOPE_VIOLATION", message: `Unexpected files outside active feature scope: ${report.violations.join(", ")}`, data: report }
+      };
+    }
+    case "scope-approve": {
+      assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
+      if (!flags.file || !flags.reason) {
+        throw new HarnessError("ERR_CLI_USAGE", "scope-approve requires --file <path-or-glob> and --reason <txt>");
+      }
+      const files = parseCsvFlag("file", flags.file);
+      const approval = approveScopeExpansion(root, files, flags.reason, "human");
+      return { exitCode: 0, payload: { ok: true, data: approval } };
+    }
     case "verify": {
       assertNoExtraArgs(command, arg1 ? [arg1, ...extra] : extra);
       const result = controller.verify();
@@ -113,10 +138,36 @@ export function dispatchCliCommand(input: DispatchInput): { readonly exitCode: n
   }
 }
 
+function assertFlagsForCommand(command: string, flags: Readonly<Record<string, string>>): void {
+  const allowedByCmd: Record<string, readonly string[]> = {
+    start: ["root", "max-iterations", "max-self-verify", "max-infra"],
+    transition: ["root", "reason"],
+    submit: ["root", "snapshot"],
+    bootstrap: ["root", "setup", "verify-only"],
+    context: ["root", "persist"],
+    "scope-check": ["root", "files"],
+    "scope-approve": ["root", "file", "reason"]
+  };
+  const allowed = new Set(allowedByCmd[command] ?? ["root"]);
+  for (const key of Object.keys(flags)) {
+    if (!allowed.has(key)) {
+      throw new HarnessError("ERR_CLI_USAGE", `Flag --${key} is not valid for command '${command}'`);
+    }
+  }
+}
+
 function assertNoExtraArgs(command: string, extra: readonly string[]): void {
   if (extra.length > 0) {
     throw new HarnessError("ERR_CLI_USAGE", `Unexpected extra argument(s) for '${command}': ${extra.join(" ")}`);
   }
+}
+
+function parseCsvFlag(name: string, raw: string): string[] {
+  const items = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  if (items.length === 0) {
+    throw new HarnessError("ERR_CLI_USAGE", `Flag --${name} must contain at least one path`);
+  }
+  return items;
 }
 
 function parseOptionalIntFlag(name: string, raw: string | undefined): number | undefined {

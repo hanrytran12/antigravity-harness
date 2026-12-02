@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "2.0.0",
+  "featureId": "context-planning-management",
+  "runId": "run-20261202012919-902d2503",
+  "iteration": 1,
+  "iterationId": "context-planning-management-iter-1",
+  "evaluatedAt": "2026-12-02T01:42:02.867Z",
+  "evaluatedBy": "evaluator",
+  "verdict": "FAIL",
+  "snapshotHash": "sha256:29051ef183ae55932f74c01ffa197c9f8c0eaf3f79dadf8e107c27e08c4ae29d",
+  "gitHead": "0be7c14cf82a1271e406e5295c52e36365795a71",
+  "reportPath": "evaluations/evaluation-report-context-planning-management-iter-1.md",
+  "evidenceQuality": "SPECIFIC",
+  "rubricScores": {
+    "buildCompile": 5,
+    "harnessCompleteness": 4,
+    "documentationQuality": 5,
+    "stateManagement": 2,
+    "verificationMechanisms": 2,
+    "scopeControl": 5,
+    "sessionLifecycle": 4,
+    "makerCheckerLoop": 5,
+    "evidenceQuality": 4
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc --noEmit exited 0 with zero errors"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tsc compiled cleanly to dist/ with exit code 0"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "tests 45 | suites 14 | pass 45 | fail 0 (ContextAndPlanningManagement 3/3, ScopeGuardEnforcement 3/3)"
+    },
+    {
+      "command": "bash init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 27 | Failed: 0 | Skipped: 1 | N/A: 0 (read-only verify; zero npm install)"
+    },
+    {
+      "command": "bash tools/audit-harness.sh .",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 35 | Failed: 0 (all 6 subsystems verified)"
+    },
+    {
+      "command": "bash tools/test-init.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 30 | Failed: 0"
+    },
+    {
+      "command": "bash tools/test-audit-harness.sh",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "Passed: 19 | Failed: 0"
+    },
+    {
+      "command": "node dist/src/cli/index.js verify --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "valid: true, issues: [], activeFeatureId: context-planning-management, activePhase: awaiting_review, pending: 4, pending-review: 1, failed: 0, pass: 8"
+    },
+    {
+      "command": "node dist/src/cli/index.js snapshot --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "snapshotHash: sha256:29051ef183ae55932f74c01ffa197c9f8c0eaf3f79dadf8e107c27e08c4ae29d (69 files, gitHead 0be7c14cf82a1271e406e5295c52e36365795a71)"
+    },
+    {
+      "command": "node dist/src/cli/index.js context --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "activeFeatureId: context-planning-management, activePlanPath: plans/context-planning-management.md, nextEligibleFeatureId: runtime-observability, blockedFeatures: 3"
+    },
+    {
+      "command": "node dist/src/cli/index.js scope-check --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "mandatory": true,
+      "summary": "inScope: true, hasDeclaredScope: true, checkedFiles: 15, violations: []"
+    }
+  ],
+  "automaticFailReasons": [],
+  "issues": {
+    "blocking": [
+      "src/runtime/scope-guard.ts L61-83 & L189-194: detectChangedFiles() catches all git errors and returns [] (failing open with inScope: true and exit 0 in non-git dirs or on git errors), and mangles octal-escaped non-ASCII git paths (src/café.ts -> src/caf/303/251.ts). Use git -c core.quotepath=false status --porcelain -z -uall and throw HarnessError on git failure.",
+      "src/runtime/state-store.ts L172-190 & src/runtime/scope-guard.ts L100-105: persisted approvedScopeExpansions allows approvedBy: 'maker', empty files:[], blank reason, and invalid timestamp; collectAllowedScopePatterns() honors Maker-tampered entries so checkFeatureScope() returns inScope: true and verify() returns valid: true.",
+      "src/runtime/state-machine.ts L107-109 & L124-126: startFeature() saves feature_list.json and .harness/runtime-state.json before buildStartupContextManifest() validates plan containment, leaving an orphaned activeRun on disk when plans/ is a symlink; transitionPhase('implementing') skips assertPlanningReady() on retrying -> implementing.",
+      "src/runtime/context-planner.ts L76-92, L179-183 & src/runtime/scope-guard.ts L33-59: extractPlannedFiles() accepts trailing-slash dirs (src/runtime/), ./paths, URLs, and '.' which crash collectAllowedScopePatterns() with ERR_PATH_CONTAINMENT and extracts non-path code tokens (ctrl.verify(), v2.0.0); matchesGlobPattern() permits \\u0001/\\u0002 placeholder injection, mis-matches src/***/a.ts against src/xa.ts, and assertSafeScopePattern() allows ':' (ADS).",
+      "src/runtime/state-store.ts, src/runtime/context-planner.ts, tests/context-planning.test.ts, tests/scope-guard.test.ts: validateFeatureRecord() omits acceptanceCriteria validation (non-array acceptanceCriteria corrupts StartupContextManifest); buildStartupContextManifest() reports activePlanPath for empty plans and silently ignores unsafe activeFeature.id; 6-test suite misses non-git fail-closed, git rename/delete/space/non-ASCII, tampered approvedScopeExpansions, corrupt scopeGlobs/acceptanceCriteria, startFeature symlink atomicity, retrying->implementing gate, glob edge cases, markdown plan edge cases, and negative CLI paths."
+    ],
+    "nonBlocking": [
+      "Five modified files sit close to the 200-line ceiling (state-store.ts=195, scope-guard.ts=194, state-machine.ts=194, cli/commands.ts=189, context-planner.ts=187); decompose cleanly (e.g., extract scope/glob helpers) during Iteration 2 fixes.",
+      "Live .harness/context-manifest.json does not yet exist because harness start ran prior to building Feature 6; exercise harness context --persist during Iteration 2 verification.",
+      "Consider restricting approveScopeExpansion() strictly to 'human' (or 'human'|'evaluator') instead of also allowing 'runtime', matching its 'human approval required' message.",
+      "clean-state-checklist.md still references Feature 5 (safe-bootstrap) and should be refreshed during post-PASS Step 9 handoff."
+    ]
+  }
+}

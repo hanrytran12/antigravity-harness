@@ -48,6 +48,8 @@ export function createFixtureRepo(prefix = "harness-fsm-"): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   fs.mkdirSync(path.join(dir, "evaluations"), { recursive: true });
   fs.mkdirSync(path.join(dir, "plans"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "plans", "feat-a.md"), "# Plan feat-a\n\n## Planned Files\n- `src/**`\n", "utf8");
+  fs.writeFileSync(path.join(dir, "plans", "feat-b.md"), "# Plan feat-b\n\n## Planned Files\n- `src/**`\n", "utf8");
   fs.writeFileSync(path.join(dir, "evaluations", "evaluation-report-legacy-iter-1.md"), "# PASS\n", "utf8");
   const catalog = {
     project: "fixture",

@@ -4,10 +4,10 @@
 > Updated by both Generator (start of iteration) and Evaluator (end of iteration).
 
 ## Current Feature
-- ID: safe-bootstrap
-- Name: Safe Bootstrap & Verification
+- ID: context-planning-management
+- Name: Context & Planning Management
 - Status (pending/pending-review/pass/failed): pass
-- Active Role: generator (Iteration 2 PASS via V2 quality gate; runId=run-20261201142628-493e5769 completed — awaiting Step 9 handoff & commit)
+- Active Role: generator (Iteration 2 PASS authorized by V2 gate; ready for Step 9 handoff & commit)
 
 ## Iteration History
 
@@ -146,5 +146,23 @@
 - Issues: None (Blocking: 0; Avg 4.89/5, min score 4, Evidence 5; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 4 minor non-blocking observations noted in report)
 - Fixes applied: Fixed all 4 Iter 1 blocking issues + 3 technical non-blocking items (JSON object enforcement across Node/jq/Python in `init.sh`, decomposed `bootstrap-helpers.ts` + `bootstrap-verifier.ts` with `runCommands:false` setup guard, `script:*:exec` check, immediate `dir:root` check, CLI `--setup`/`--verify-only` flag scoping, `audit-harness.sh` untrimmed-path Node/Python parity, verbatim `gitHead`, and expanded 30/30 `test-init.sh` + 19/19 `test-audit-harness.sh` + 39/39 unit tests).
 
+### context-planning-management — Iteration 1
+- Started at: 2026-12-02T08:29:19+07:00
+- Generator finished at: 2026-12-02T08:35:18+07:00
+- Evaluator finished at: 2026-12-02T08:42:02+07:00
+- Verdict: FAIL
+- Details: [evaluations/evaluation-report-context-planning-management-iter-1.md](evaluations/evaluation-report-context-planning-management-iter-1.md) (record: `evaluations/evaluation-record-context-planning-management-iter-1.json`)
+- Issues: Avg 4.00/5 (Criteria 4 & 5 = 2/5 < 3, Evidence = 4/5 SPECIFIC; V2 gate -> `status=failed`, `phase=retrying`). 5 blocking issues: (1) `detectChangedFiles()` fails open (`catch -> []`) on git errors and mangles non-ASCII octal-escaped paths (`src/café.ts` -> `src/caf/303/251.ts`); (2) persisted `approvedScopeExpansions` accepts `approvedBy: "maker"`, empty `files`, blank `reason`, invalid `timestamp` and bypasses `checkFeatureScope()`/`verify()`; (3) `startFeature()` persists canonical state before manifest/symlink validation (leaving orphaned `activeRun` on throw) and `retrying -> implementing` bypasses `assertPlanningReady()`; (4) `extractPlannedFiles()` crashes `assertSafeScopePattern()` on `src/runtime/`, `./a.ts`, URLs, `.` and extracts code tokens, while `matchesGlobPattern()` allows `\u0001`/`\u0002` placeholder injection, `***` mis-match, and `:` ADS; (5) missing `acceptanceCriteria` schema validation (non-array corrupts manifest), empty-plan/unsafe-ID manifest gaps, and thin 6-test suite missing edge/security cases. 4 non-blocking observations noted in report.
+- Fixes applied: Implemented `context-planner.ts` (`assertPlanningReady`, `selectNextEligibleFeature`, `buildStartupContextManifest` persisted to `.harness/context-manifest.json`), `scope-guard.ts` (placeholder-safe glob matcher, `detectChangedFiles`, `checkFeatureScope`, `approveScopeExpansion` blocking Maker self-approval), default planning gate on `planning -> implementing`, strict per-command CLI flags (`context`, `scope-check`, `scope-approve`), and 6 new tests (45/45 PASS).
+
+### context-planning-management — Iteration 2
+- Started at: 2026-12-02T08:45:35+07:00
+- Generator finished at: 2026-12-02T08:49:28+07:00
+- Evaluator finished at: 2026-12-02T08:56:39+07:00
+- Verdict: PASS
+- Details: [evaluations/evaluation-report-context-planning-management-iter-2.md](evaluations/evaluation-report-context-planning-management-iter-2.md) (record: `evaluations/evaluation-record-context-planning-management-iter-2.json`)
+- Issues: None (Blocking: 0; Avg 4.89/5, min score 4, Evidence 5; V2 gate authorized -> `status=pass`, `finalPhase=completed`; 10/10 independent adversarial probes PASS; 5 minor non-blocking observations noted in report)
+- Fixes applied: Resolved all 5 Iter 1 blocking issues + 3 technical non-blocking items (fail-closed NUL-delimited `git -c core.quotepath=false status --porcelain -z -uall`, rejected Maker/runtime/invalid `approvedScopeExpansions` in `state-validators.ts` & `scope-guard.ts`, atomic pre-write manifest/containment check in `startFeature()` + `retrying -> implementing` planning gate, decomposed `scope-helpers.ts` & `state-validators.ts` with token-scanning glob compiler & safe markdown planned-file normalizer, `acceptanceCriteria` validation + non-empty plan manifest check, live `.harness/context-manifest.json`, and expanded tests 45/45 PASS).
+
 ## Next Action
-- Ready for next pending feature (`context-planning-management`) via `harness start context-planning-management` (`safe-bootstrap` PASS & committed cleanly).
+- Ready for next eligible feature (`runtime-observability`) via `harness start runtime-observability` (`context-planning-management` PASS & committed cleanly).
